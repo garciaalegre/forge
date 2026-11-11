@@ -1,0 +1,71 @@
+name: Forge
+options:
+  developmentLanguage: es
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "26.0"
+
+targets:
+  Forge:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Forge
+    info:
+      path: Forge/Info.plist
+      properties:
+        UIBackgroundModes:
+          - location
+    entitlements:
+      path: Forge/Forge.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.forge.ios
+        PRODUCT_NAME: Forge
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_KEY_CFBundleDisplayName: Forge
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSCameraUsageDescription: "Forge usa la cámara para fotografiar tus comidas y estimar sus calorías."
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Forge accede a tus fotos para analizar comidas y guardar recetas con imagen."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Forge usa tu ubicación para registrar el recorrido de tus actividades de cardio."
+        INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription: "Forge necesita la ubicación también en segundo plano para seguir registrando tu actividad con la pantalla apagada."
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "Forge lee tu peso, actividad, frecuencia cardiaca y entrenos de Salud para mostrarlos en tu progreso."
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Forge guarda en Salud tu peso, nutrición, entrenos y actividad para tenerlo todo en un mismo sitio."
+        INFOPLIST_KEY_NSMotionUsageDescription: "Forge usa el sensor de movimiento para contar tus pasos y detectar tu actividad."
+
+  ForgeTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ForgeTests
+    dependencies:
+      - target: Forge
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.forge.ios.tests
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Forge:
+    build:
+      targets:
+        Forge: all
+        ForgeTests: [test]
+    test:
+      targets:
+        - ForgeTests
