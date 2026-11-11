@@ -1,0 +1,40 @@
+import Foundation
+import Observation
+import SwiftData
+
+/// Construcción del ModelContainer y siembra de datos iniciales.
+enum AppContainer {
+    static func makeModelContainer(inMemory: Bool = false) throws -> ModelContainer {
+        let schema = Schema(ForgeSchema.models)
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
+        return try ModelContainer(for: schema, configurations: [configuration])
+    }
+
+    /// Crea el perfil y la biblioteca de ejercicios si todavía no existen. Es idempotente.
+    static func seedIfNeeded(in context: ModelContext) throws {
+        if try context.fetchCount(FetchDescriptor<UserProfile>()) == 0 {
+            context.insert(UserProfile())
+        }
+        if try context.fetchCount(FetchDescriptor<Exercise>()) == 0 {
+            for template in ExerciseSeed.exercises {
+                context.insert(Exercise(name: template.name, muscle: template.muscle, equipment: template.equipment))
+            }
+        }
+        try context.save()
+    }
+}
+
+/// Servicios compartidos de la app, inyectados en el environment.
+@Observable
+final class AppServices {
+    let healthKit: HealthKitService
+    let foodAnalyzers: FoodAnalyzerRegistry
+
+    init(
+        healthKit: HealthKitService = HealthKitService(),
+        foodAnalyzers: FoodAnalyzerRegistry = FoodAnalyzerRegistry()
+    ) {
+        self.healthKit = healthKit
+        self.foodAnalyzers = foodAnalyzers
+    }
+}
