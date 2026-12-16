@@ -101,20 +101,17 @@ struct CardioRecorderSetupView: View {
 
     @ViewBuilder
     private var startButton: some View {
-        if session.isAuthorized {
+        if session.isAuthorized || session.tracker.authorization == .notDetermined {
             Button {
-                session.start()
+                session.requestStart()
             } label: {
                 Label("Empezar", systemImage: "play.fill")
             }
             .buttonStyle(PrimaryButton(tint: Theme.cardio))
-        } else if session.tracker.authorization == .notDetermined {
-            Button {
-                session.tracker.requestAuthorization()
-            } label: {
-                Label("Permitir ubicación", systemImage: "location.fill")
+            .disabled(session.isWaitingForAuthorization)
+            .onChange(of: session.tracker.authorization) {
+                session.authorizationChanged()
             }
-            .buttonStyle(PrimaryButton(tint: Theme.cardio))
         } else {
             Button("Empezar") {}
                 .buttonStyle(PrimaryButton(tint: Theme.cardio))

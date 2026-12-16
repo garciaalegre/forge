@@ -56,6 +56,28 @@ final class CardioRecordingSession {
         tracker.errorMessage
     }
 
+    /// Set when the user tapped Start before granting location: recording begins as soon as permission arrives.
+    private(set) var isWaitingForAuthorization = false
+
+    /// Starts recording, asking for location first if it was never requested.
+    func requestStart() {
+        if isAuthorized {
+            start()
+        } else if tracker.authorization == .notDetermined {
+            isWaitingForAuthorization = true
+            tracker.requestAuthorization()
+        }
+    }
+
+    /// Call when the location authorization changes, to resume a start that was waiting for it.
+    func authorizationChanged() {
+        guard isWaitingForAuthorization, tracker.authorization != .notDetermined else { return }
+        isWaitingForAuthorization = false
+        if isAuthorized {
+            start()
+        }
+    }
+
     /// Empieza a grabar. Devuelve false si falta el permiso de ubicación.
     @discardableResult
     func start() -> Bool {
