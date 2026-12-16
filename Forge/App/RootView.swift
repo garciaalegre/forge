@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum AppTab: String, CaseIterable {
-    case nutrition, gym, cardio, progress
+    case nutrition, gym, cardio, sleep, progress
 
     /// Debug builds accept `-startTab <name>` so a specific tab can be opened from the command line or UI tests.
     static var initial: AppTab {
@@ -27,6 +27,9 @@ struct RootView: View {
             }
             Tab("Cardio", systemImage: "figure.run", value: AppTab.cardio) {
                 CardioHomeView()
+            }
+            Tab("Sueño", systemImage: "moon.zzz.fill", value: AppTab.sleep) {
+                SleepHomeView()
             }
             Tab("Progreso", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) {
                 ProgressHomeView()

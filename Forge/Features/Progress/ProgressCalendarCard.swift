@@ -97,6 +97,7 @@ struct ProgressCalendarCard: View {
             LegendItem(title: "Comidas", color: Theme.nutrition, filled: false)
             LegendItem(title: "En objetivo", color: Theme.nutrition, filled: true)
             LegendItem(title: "Peso", color: Theme.progress, filled: true)
+            LegendItem(title: "Sueño", color: Theme.sleep, filled: true)
             HStack(spacing: Theme.Spacing.xs) {
                 Image(systemName: "star.fill")
                     .font(.system(size: 9))
@@ -153,6 +154,7 @@ private struct DayCell: View {
                 if activity.cardioCount > 0 { Dot(color: Theme.cardio, filled: true) }
                 if activity.mealCount > 0 { Dot(color: Theme.nutrition, filled: activity.calorieGoalMet) }
                 if activity.weighInCount > 0 { Dot(color: Theme.progress, filled: true) }
+                if activity.sleepCount > 0 { Dot(color: Theme.sleep, filled: true) }
             }
         }
         .frame(height: 6)
@@ -166,6 +168,7 @@ private struct DayCell: View {
         if activity.cardioCount > 0 { parts.append("cardio") }
         if activity.mealCount > 0 { parts.append(activity.calorieGoalMet ? "comidas en objetivo" : "comidas") }
         if activity.weighInCount > 0 { parts.append("peso") }
+        if activity.sleepCount > 0 { parts.append("sueño") }
         if activity.achievementCount > 0 { parts.append("logro") }
         return "\(dateText), \(parts.joined(separator: ", "))"
     }

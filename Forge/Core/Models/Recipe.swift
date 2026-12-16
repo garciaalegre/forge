@@ -23,6 +23,9 @@ final class Recipe {
     @Relationship(deleteRule: .nullify, inverse: \FoodEntry.recipe)
     var foodEntries: [FoodEntry] = []
 
+    @Relationship(deleteRule: .nullify, inverse: \MealPlanEntry.recipe)
+    var mealPlanEntries: [MealPlanEntry] = []
+
     var sortedIngredients: [RecipeIngredient] {
         ingredients.sorted { $0.order < $1.order }
     }
@@ -52,14 +55,19 @@ final class RecipeIngredient {
     var name: String = ""
     var quantity: String = ""
     var order: Int = 0
+    /// Cantidad estructurada (en `unit`) para poder sumar ingredientes en la lista de la compra. Opcional.
+    var amount: Double?
+    var unit: String?
 
     @Relationship(deleteRule: .nullify)
     var recipe: Recipe?
 
-    init(name: String = "", quantity: String = "", order: Int = 0, recipe: Recipe? = nil) {
+    init(name: String = "", quantity: String = "", order: Int = 0, recipe: Recipe? = nil, amount: Double? = nil, unit: String? = nil) {
         self.name = name
         self.quantity = quantity
         self.order = order
         self.recipe = recipe
+        self.amount = amount
+        self.unit = unit
     }
 }

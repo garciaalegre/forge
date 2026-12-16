@@ -17,6 +17,9 @@ struct SettingsGoalsSection: View {
             macroBreakdown
             numberRow("Agua", value: $profile.waterGoalMl, unit: "ml", format: .number.precision(.fractionLength(0)))
             Stepper("Entrenos por semana: \(profile.weeklyWorkoutGoal)", value: $profile.weeklyWorkoutGoal, in: 1...14)
+            Stepper(value: $profile.sleepGoalHours, in: 5...11, step: 0.5) {
+                LabeledContent("Sueño", value: SleepFormat.hours(profile.sleepGoalHours))
+            }
             Toggle("Peso objetivo", isOn: Binding(
                 get: { profile.targetWeightKg != nil },
                 set: { profile.targetWeightKg = $0 ? (profile.targetWeightKg ?? 75) : nil }

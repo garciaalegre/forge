@@ -14,6 +14,7 @@ final class HealthKitService {
         HKQuantityType(.heartRate),
         HKQuantityType(.stepCount),
         HKObjectType.workoutType(),
+        HKCategoryType(.sleepAnalysis),
     ]
 
     private static let writeTypes: Set<HKSampleType> = [
@@ -25,6 +26,7 @@ final class HealthKitService {
         HKQuantityType(.activeEnergyBurned),
         HKQuantityType(.distanceWalkingRunning),
         HKObjectType.workoutType(),
+        HKCategoryType(.sleepAnalysis),
     ]
 
     var isAvailable: Bool {
@@ -45,6 +47,11 @@ final class HealthKitService {
     /// Permisos de escritura necesarios para guardar un entreno.
     var isWorkoutWriteAuthorized: Bool {
         canWrite(HKObjectType.workoutType()) && canWrite(HKQuantityType(.activeEnergyBurned))
+    }
+
+    /// Permiso de escritura de sueño concedido (para avisar en el formulario de noches).
+    var isSleepWriteAuthorized: Bool {
+        canWrite(HKCategoryType(.sleepAnalysis))
     }
 
     /// Último peso registrado en kg, o nil si no hay datos o Salud no está disponible.
@@ -140,6 +147,47 @@ final class HealthKitService {
         try await builder.addSamples(samples)
         try await builder.endCollection(at: end)
         return try await builder.finishWorkout()
+    }
+
+    /// Noches de sueño desde `start`, agrupadas por `SleepHealthGrouping`. Vacío si Salud no está disponible.
+    func fetchSleepNights(since start: Date) async throws -> [HealthSleepNight] {
+        guard isAvailable else { return [] }
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [
+                .categorySample(
+                    type: HKCategoryType(.sleepAnalysis),
+                    predicate: HKQuery.predicateForSamples(withStart: start, end: .now)
+                ),
+            ],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        let samples = try await descriptor.result(for: store)
+        let mapped: [HealthSleepSample] = samples.compactMap { sample in
+            guard let value = HKCategoryValueSleepAnalysis(rawValue: sample.value) else { return nil }
+            let stage: HealthSleepSample.Stage
+            switch value {
+            case .inBed:
+                stage = .inBed
+            case .asleepUnspecified, .asleepCore, .asleepDeep, .asleepREM:
+                stage = .asleep
+            default:
+                return nil
+            }
+            return HealthSleepSample(id: sample.uuid.uuidString, start: sample.startDate, end: sample.endDate, stage: stage)
+        }
+        return SleepHealthGrouping.nights(from: mapped)
+    }
+
+    /// Escribe una noche creada en Forge como sueño sin fases. No pide permisos: si no está concedido, no hace nada.
+    func saveSleep(bedtime: Date, wakeTime: Date) async throws {
+        guard canWrite(HKCategoryType(.sleepAnalysis)) else { return }
+        let sample = HKCategorySample(
+            type: HKCategoryType(.sleepAnalysis),
+            value: HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue,
+            start: bedtime,
+            end: wakeTime
+        )
+        try await store.save(sample)
     }
 
     /// Kilocalorías activas acumuladas desde el inicio del día.

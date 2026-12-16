@@ -46,6 +46,14 @@ struct NutritionHomeView: View {
             .navigationBarTitleDisplayMode(.large)
             .settingsToolbar()
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink {
+                        KitchenHubView()
+                    } label: {
+                        Label("Cocina", systemImage: "refrigerator.fill")
+                    }
+                    .accessibilityLabel("Cocina")
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     NavigationLink {
                         WeeklySummaryView(endingOn: selectedDay, goals: goals)

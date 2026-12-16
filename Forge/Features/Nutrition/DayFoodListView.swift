@@ -4,6 +4,7 @@ import SwiftUI
 /// Contenido del día: anillo de kcal, macros frente a objetivos y comidas agrupadas por tipo.
 /// El predicado de fecha se fija en el init, así que cada día tiene su propia consulta.
 struct DayFoodListView: View {
+    let day: Date
     let goals: NutritionGoals
 
     @Environment(\.modelContext) private var context
@@ -13,6 +14,7 @@ struct DayFoodListView: View {
     @State private var errorMessage: String?
 
     init(day: Date, goals: NutritionGoals, calendar: Calendar = .current) {
+        self.day = day
         self.goals = goals
         let interval = NutritionMath.dayInterval(containing: day, calendar: calendar)
         let start = interval.lowerBound
@@ -28,6 +30,11 @@ struct DayFoodListView: View {
         let groups = NutritionMath.groupedByMeal(entries) { $0.meal }
 
         List {
+            PlannedMealsCard(day: day)
+                .listRowInsets(EdgeInsets(top: 0, leading: Theme.Spacing.m, bottom: Theme.Spacing.s, trailing: Theme.Spacing.m))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+
             Section {
                 summaryCard(totals: totals)
             }

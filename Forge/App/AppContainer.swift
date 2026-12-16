@@ -29,12 +29,18 @@ enum AppContainer {
 final class AppServices {
     let healthKit: HealthKitService
     let foodAnalyzers: FoodAnalyzerRegistry
+    let notifications: NotificationService
+    /// Entreno en curso: fuente de verdad para la vista, las notificaciones de descanso y la Live Activity.
+    let workoutLive: WorkoutLiveController
 
     init(
         healthKit: HealthKitService = HealthKitService(),
-        foodAnalyzers: FoodAnalyzerRegistry = FoodAnalyzerRegistry()
+        foodAnalyzers: FoodAnalyzerRegistry = FoodAnalyzerRegistry(),
+        notifications: NotificationService = NotificationService()
     ) {
         self.healthKit = healthKit
         self.foodAnalyzers = foodAnalyzers
+        self.notifications = notifications
+        self.workoutLive = WorkoutLiveController(notifications: notifications)
     }
 }

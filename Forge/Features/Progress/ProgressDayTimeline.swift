@@ -3,7 +3,7 @@ import Foundation
 /// Elemento de la línea temporal de un día (solo lectura).
 struct DayTimelineItem: Identifiable, Equatable {
     enum Kind: Equatable {
-        case meal, workout, cardio, weighIn, achievement
+        case meal, workout, cardio, weighIn, achievement, sleep
     }
 
     let id: String
@@ -23,6 +23,7 @@ enum DayTimeline {
         meals: [FoodEntry],
         weighIns: [BodyMeasurement],
         achievements: [Achievement],
+        sleep: [SleepSession] = [],
         calendar: Calendar = ProgressMath.calendar
     ) -> [DayTimelineItem] {
         func sameDay(_ date: Date) -> Bool {
@@ -81,6 +82,18 @@ enum DayTimeline {
                 title: Fmt.weight(weighIn.weightKg),
                 detail: detail,
                 symbol: "scalemass.fill"
+            ))
+        }
+
+        // La noche aparece el día en que te despiertas, igual que en el calendario.
+        for night in sleep where sameDay(night.wakeTime) {
+            items.append(DayTimelineItem(
+                id: "sleep-\(night.id)",
+                date: night.wakeTime,
+                kind: .sleep,
+                title: "Sueño",
+                detail: SleepFormat.summary(night),
+                symbol: "moon.zzz.fill"
             ))
         }
 

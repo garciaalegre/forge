@@ -12,6 +12,10 @@ targets:
     deploymentTarget: "26.0"
     sources:
       - path: Forge
+      - path: Shared
+    dependencies:
+      - target: ForgeWidgets
+        embed: true
     info:
       path: Forge/Info.plist
       properties:
@@ -46,6 +50,33 @@ targets:
         INFOPLIST_KEY_NSHealthShareUsageDescription: "Forge lee tu peso, actividad, frecuencia cardiaca y entrenos de Salud para mostrarlos en tu progreso."
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Forge guarda en Salud tu peso, nutrición, entrenos y actividad para tenerlo todo en un mismo sitio."
         INFOPLIST_KEY_NSMotionUsageDescription: "Forge usa el sensor de movimiento para contar tus pasos y detectar tu actividad."
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+
+  ForgeWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ForgeWidgets
+      - path: Shared
+    info:
+      path: ForgeWidgets/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.forgefit.app.widgets
+        DEVELOPMENT_TEAM: KFR357778C
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_KEY_CFBundleDisplayName: Forge
 
   ForgeTests:
     type: bundle.unit-test
@@ -68,6 +99,7 @@ schemes:
     build:
       targets:
         Forge: all
+        ForgeWidgets: all
         ForgeTests: [test]
     test:
       targets:

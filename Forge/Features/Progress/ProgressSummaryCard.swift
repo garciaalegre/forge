@@ -7,6 +7,9 @@ struct ProgressSummaryCard: View {
     let weeklyGoal: Int
     let monthTitle: String
     let month: MonthSummary
+    /// Media de sueño de la semana actual en segundos. Nil si no hay noches.
+    var sleepWeekAverage: TimeInterval?
+    var sleepGoalHours: Double = 8
 
     private let columns = [
         GridItem(.flexible(), spacing: Theme.Spacing.m),
@@ -27,6 +30,8 @@ struct ProgressSummaryCard: View {
                 )
                 weekCard
             }
+
+            sleepCard
 
             Text(monthTitle)
                 .font(.subheadline.weight(.semibold))
@@ -71,6 +76,33 @@ struct ProgressSummaryCard: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Esta semana: \(weekSessions) de \(weeklyGoal) entrenos")
+    }
+
+    /// Media de sueño de la semana frente al objetivo.
+    private var sleepCard: some View {
+        let goalSeconds = sleepGoalHours * 3600
+        let ratio = sleepWeekAverage.map { goalSeconds > 0 ? $0 / goalSeconds : 0 } ?? 0
+        return Card {
+            HStack(spacing: Theme.Spacing.m) {
+                ProgressRing(progress: ratio, tint: Theme.sleep, lineWidth: 8, diameter: 56) {
+                    EmptyView()
+                }
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                    Label("Sueño esta semana", systemImage: "moon.zzz.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text(sleepWeekAverage.map { "\(SleepFormat.duration($0)) de media" } ?? "Sin noches esta semana")
+                        .font(Theme.figure(.headline))
+                        .contentTransition(.numericText())
+                    Text("Objetivo \(SleepFormat.hours(sleepGoalHours)) por noche")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var volumeTile: some View {

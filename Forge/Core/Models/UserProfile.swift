@@ -37,6 +37,7 @@ final class UserProfile {
     var waterGoalMl: Double = 2500
     var weeklyWorkoutGoal: Int = 4
     var targetWeightKg: Double?
+    var sleepGoalHours: Double = 8
 
     var sex: Sex {
         get { Sex(rawValue: sexRaw) ?? .other }
@@ -54,7 +55,8 @@ final class UserProfile {
         fatGoal: Double = 70,
         waterGoalMl: Double = 2500,
         weeklyWorkoutGoal: Int = 4,
-        targetWeightKg: Double? = nil
+        targetWeightKg: Double? = nil,
+        sleepGoalHours: Double = 8
     ) {
         self.name = name
         self.birthDate = birthDate
@@ -67,5 +69,6 @@ final class UserProfile {
         self.waterGoalMl = waterGoalMl
         self.weeklyWorkoutGoal = weeklyWorkoutGoal
         self.targetWeightKg = targetWeightKg
+        self.sleepGoalHours = sleepGoalHours
     }
 }

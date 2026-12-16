@@ -36,6 +36,20 @@
                ReferencedContainer = "container:Forge.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "39B7B82502EF74964BCB56B9"
+               BuildableName = "ForgeWidgets.appex"
+               BlueprintName = "ForgeWidgets"
+               ReferencedContainer = "container:Forge.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

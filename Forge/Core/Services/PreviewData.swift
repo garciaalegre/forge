@@ -22,6 +22,7 @@ enum PreviewData {
             profile.heightCm = 178
             profile.sex = .male
             profile.targetWeightKg = 78
+            profile.sleepGoalHours = 8
         }
 
         let exercises = try context.fetch(FetchDescriptor<Exercise>())
@@ -199,6 +200,7 @@ enum PreviewData {
             )
         )
 
+        try populatePlanning(context)
         try context.save()
     }
 

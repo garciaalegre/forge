@@ -1,0 +1,48 @@
+{
+  "format": "forge",
+  "version": 1,
+  "recipes": [
+    {
+      "name": "Bowl de pollo y quinoa",
+      "summary": "Bowl alto en proteína para la semana.",
+      "servings": 2,
+      "prepMinutes": 25,
+      "kcalPerServing": 480,
+      "proteinPerServing": 38,
+      "carbsPerServing": 50,
+      "fatPerServing": 12,
+      "ingredients": [
+        { "name": "Pechuga de pollo", "quantity": "300 g", "amount": 300, "unit": "g" },
+        { "name": "Quinoa cocida", "quantity": "160 g", "amount": 160, "unit": "g" },
+        { "name": "Pepino", "quantity": "1 unidad", "amount": 1, "unit": "ud" },
+        { "name": "Aguacate", "quantity": "1/2 unidad", "amount": 0.5, "unit": "ud" }
+      ],
+      "steps": ["Cuece la quinoa.", "Saltea el pollo con especias.", "Monta el bowl con verduras."],
+      "isFavorite": true
+    },
+    {
+      "name": "Revuelto de espinacas",
+      "summary": "Cena ligera de diez minutos.",
+      "servings": 1,
+      "prepMinutes": 10,
+      "kcalPerServing": 320,
+      "proteinPerServing": 24,
+      "carbsPerServing": 6,
+      "fatPerServing": 22,
+      "ingredients": [
+        { "name": "Huevos", "quantity": "3 unidades", "amount": 3, "unit": "ud" },
+        { "name": "Espinacas frescas", "quantity": "100 g", "amount": 100, "unit": "g" },
+        { "name": "Queso fresco", "quantity": "30 g", "amount": 30, "unit": "g" }
+      ],
+      "steps": ["Saltea las espinacas.", "Añade los huevos batidos y remueve a fuego suave."]
+    }
+  ],
+  "mealPlan": [
+    { "date": "2026-12-21", "meal": "lunch", "recipe": "Bowl de pollo y quinoa", "servings": 2 },
+    { "date": "2026-12-21", "meal": "breakfast", "customName": "Overnight oats", "servings": 1 },
+    { "date": "2026-12-21", "meal": "snack", "customName": "Yogur griego con fruta" },
+    { "date": "2026-12-22", "meal": "dinner", "recipe": "Revuelto de espinacas", "notes": "Cena ligera" },
+    { "date": "2026-12-22", "meal": "lunch", "recipe": "Bowl de pollo y quinoa", "servings": 1, "isLogged": false },
+    { "date": "2026-12-22", "meal": "breakfast", "customName": "Tostadas con aguacate" }
+  ]
+}

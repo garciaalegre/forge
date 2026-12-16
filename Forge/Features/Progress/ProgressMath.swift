@@ -10,9 +10,11 @@ struct DayActivity: Equatable {
     var calorieGoalMet = false
     var weighInCount = 0
     var achievementCount = 0
+    /// Noches registradas cuyo día (el de despertar) es este.
+    var sleepCount = 0
 
     var hasActivity: Bool {
-        workoutCount + cardioCount + mealCount + weighInCount + achievementCount > 0
+        workoutCount + cardioCount + mealCount + weighInCount + achievementCount + sleepCount > 0
     }
 }
 
@@ -59,18 +61,19 @@ enum ProgressMath {
         weighIns: [BodyMeasurement],
         achievements: [Achievement],
         calorieGoal: Double,
+        sleep: [SleepSession] = [],
         calendar: Calendar = ProgressMath.calendar
     ) -> [Date: DayActivity] {
         guard let interval = calendar.dateInterval(of: .month, for: month) else { return [:] }
         var result: [Date: DayActivity] = [:]
 
-        for session in sessions where session.isFinished && interval.contains(session.startedAt) {
+        for session in sessions where session.isFinished && interval.containsHalfOpen(session.startedAt) {
             result[calendar.startOfDay(for: session.startedAt), default: DayActivity()].workoutCount += 1
         }
-        for activity in cardio where interval.contains(activity.startedAt) {
+        for activity in cardio where interval.containsHalfOpen(activity.startedAt) {
             result[calendar.startOfDay(for: activity.startedAt), default: DayActivity()].cardioCount += 1
         }
-        let mealsInMonth = meals.filter { interval.contains($0.date) }
+        let mealsInMonth = meals.filter { interval.containsHalfOpen($0.date) }
         for meal in mealsInMonth {
             result[calendar.startOfDay(for: meal.date), default: DayActivity()].mealCount += 1
         }
@@ -80,11 +83,16 @@ enum ProgressMath {
             activity.calorieGoalMet = isCalorieGoalMet(kcal: kcal, goal: calorieGoal)
             result[day] = activity
         }
-        for weighIn in weighIns where interval.contains(weighIn.date) {
+        for weighIn in weighIns where interval.containsHalfOpen(weighIn.date) {
             result[calendar.startOfDay(for: weighIn.date), default: DayActivity()].weighInCount += 1
         }
-        for achievement in achievements where interval.contains(achievement.date) {
+        for achievement in achievements where interval.containsHalfOpen(achievement.date) {
             result[calendar.startOfDay(for: achievement.date), default: DayActivity()].achievementCount += 1
+        }
+        for session in sleep {
+            let night = SleepMath.nightDay(wakeTime: session.wakeTime, calendar: calendar)
+            guard SleepMath.isIn(night, interval) else { continue }
+            result[night, default: DayActivity()].sleepCount += 1
         }
         return result
     }
@@ -132,7 +140,7 @@ enum ProgressMath {
         calendar: Calendar = ProgressMath.calendar
     ) -> Int {
         guard let week = calendar.dateInterval(of: .weekOfYear, for: date) else { return 0 }
-        return sessions.filter { $0.isFinished && week.contains($0.startedAt) }.count
+        return sessions.filter { $0.isFinished && week.containsHalfOpen($0.startedAt) }.count
     }
 
     static func monthSummary(
@@ -143,9 +151,9 @@ enum ProgressMath {
         calendar: Calendar = ProgressMath.calendar
     ) -> MonthSummary {
         guard let interval = calendar.dateInterval(of: .month, for: month) else { return MonthSummary() }
-        let finished = sessions.filter { $0.isFinished && interval.contains($0.startedAt) }
-        let activities = cardio.filter { interval.contains($0.startedAt) }
-        let daily = dailyKcal(meals: meals.filter { interval.contains($0.date) }, calendar: calendar)
+        let finished = sessions.filter { $0.isFinished && interval.containsHalfOpen($0.startedAt) }
+        let activities = cardio.filter { interval.containsHalfOpen($0.startedAt) }
+        let daily = dailyKcal(meals: meals.filter { interval.containsHalfOpen($0.date) }, calendar: calendar)
         let average: Double? = daily.isEmpty ? nil : daily.values.reduce(0, +) / Double(daily.count)
         return MonthSummary(
             sessionCount: finished.count,
@@ -184,5 +192,12 @@ enum ProgressMath {
     /// Kcal que aportan los macronutrientes (4 kcal/g de proteína e hidratos, 9 kcal/g de grasa).
     static func macroKcal(proteinG: Double, carbsG: Double, fatG: Double) -> Double {
         proteinG * 4 + carbsG * 4 + fatG * 9
+    }
+}
+
+extension DateInterval {
+    /// `contains` includes the end date, so 00:00 of the next month would count twice. Period buckets need [start, end).
+    func containsHalfOpen(_ date: Date) -> Bool {
+        date >= start && date < end
     }
 }

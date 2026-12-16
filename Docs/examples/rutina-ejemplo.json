@@ -1,0 +1,50 @@
+{
+  "format": "forge",
+  "version": 1,
+  "routines": [
+    {
+      "name": "Empuje",
+      "weekday": 1,
+      "notes": "Pecho, hombros y tríceps",
+      "exercises": [
+        { "name": "Press de banca", "sets": 4, "repsMin": 6, "repsMax": 8, "restSeconds": 120 },
+        { "name": "Press militar con barra", "sets": 3, "repsMin": 8, "repsMax": 10, "restSeconds": 90 },
+        { "name": "Elevaciones laterales", "sets": 3, "repsMin": 12, "repsMax": 15, "restSeconds": 60 },
+        { "name": "Extensión de tríceps en polea", "sets": 3, "repsMin": 10, "repsMax": 12, "restSeconds": 60 }
+      ]
+    },
+    {
+      "name": "Tirón",
+      "weekday": 2,
+      "notes": "Espalda y bíceps",
+      "exercises": [
+        { "name": "Dominadas", "sets": 4, "repsMin": 6, "repsMax": 10, "restSeconds": 120 },
+        { "name": "Remo con barra", "sets": 4, "repsMin": 8, "repsMax": 10, "restSeconds": 90 },
+        { "name": "Jalón al pecho", "sets": 3, "repsMin": 10, "repsMax": 12, "restSeconds": 75 },
+        { "name": "Curl con barra", "sets": 3, "repsMin": 8, "repsMax": 12, "restSeconds": 60 }
+      ]
+    },
+    {
+      "name": "Piernas",
+      "weekday": 4,
+      "notes": "Cuádriceps, isquios y glúteos",
+      "exercises": [
+        { "name": "Sentadilla con barra", "sets": 4, "repsMin": 6, "repsMax": 8, "restSeconds": 150 },
+        { "name": "Peso muerto rumano", "sets": 3, "repsMin": 8, "repsMax": 10, "restSeconds": 120 },
+        { "name": "Prensa de piernas", "sets": 3, "repsMin": 10, "repsMax": 12, "restSeconds": 90 },
+        { "name": "Curl femoral tumbado", "sets": 3, "repsMin": 10, "repsMax": 12, "restSeconds": 60 }
+      ]
+    },
+    {
+      "name": "Brazos y hombros",
+      "weekday": 5,
+      "notes": "Trabajo de accesorios",
+      "exercises": [
+        { "name": "Curl martillo", "sets": 3, "repsMin": 10, "repsMax": 12, "restSeconds": 60 },
+        { "name": "Press francés", "sets": 3, "repsMin": 8, "repsMax": 10, "restSeconds": 75 },
+        { "name": "Elevaciones laterales", "sets": 3, "repsMin": 12, "repsMax": 15, "restSeconds": 45 },
+        { "name": "Plancha", "sets": 3, "repsMin": 30, "repsMax": 60, "restSeconds": 60 }
+      ]
+    }
+  ]
+}

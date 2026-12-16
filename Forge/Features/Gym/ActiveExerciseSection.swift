@@ -6,7 +6,6 @@ struct ActiveExerciseSection: View {
     @Environment(\.modelContext) private var context
     @Bindable var entry: WorkoutExercise
     let history: [WorkoutSession]
-    let rest: RestTimer
     let showRPE: Bool
     let planned: RoutineExercise?
 
@@ -26,7 +25,6 @@ struct ActiveExerciseSection: View {
                     label: labels[index],
                     previous: previousSet(at: index),
                     showRPE: showRPE,
-                    rest: rest,
                     restSeconds: planned?.restSeconds ?? 90
                 )
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {

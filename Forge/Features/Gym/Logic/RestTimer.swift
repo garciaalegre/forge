@@ -6,8 +6,12 @@ import Observation
 @Observable
 final class RestTimer {
     private(set) var endDate: Date?
+    /// Duración total del descanso en curso, incluidos los ajustes de ±15 s (para la barra de progreso).
+    private(set) var totalSeconds: Double = 0
     /// Se incrementa cada vez que el descanso llega a cero (para la háptica de fin).
     private(set) var finishCount = 0
+    /// Aviso al llegar a cero. El controlador lo usa para sincronizar notificación y Live Activity.
+    @ObservationIgnored var onFinish: (() -> Void)?
 
     @ObservationIgnored private var task: Task<Void, Never>?
 
@@ -24,6 +28,15 @@ final class RestTimer {
             return
         }
         endDate = now.addingTimeInterval(seconds)
+        totalSeconds = seconds
+        schedule()
+    }
+
+    /// Reanuda un descanso que ya estaba en marcha (p. ej. tras reabrir la app desde la Live Activity).
+    func restore(endDate: Date, totalSeconds: Double, now: Date = .now) {
+        guard endDate > now else { return }
+        self.endDate = endDate
+        self.totalSeconds = max(totalSeconds, 1)
         schedule()
     }
 
@@ -35,6 +48,7 @@ final class RestTimer {
             finish()
         } else {
             self.endDate = newEnd
+            totalSeconds = max(0, totalSeconds + seconds)
             schedule()
         }
     }
@@ -43,6 +57,7 @@ final class RestTimer {
         task?.cancel()
         task = nil
         endDate = nil
+        totalSeconds = 0
     }
 
     private func schedule() {
@@ -62,6 +77,8 @@ final class RestTimer {
         task?.cancel()
         task = nil
         endDate = nil
+        totalSeconds = 0
         finishCount += 1
+        onFinish?()
     }
 }

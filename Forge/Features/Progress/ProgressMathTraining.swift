@@ -92,7 +92,7 @@ extension ProgressMath {
                 let end = calendar.date(byAdding: .weekOfYear, value: 1, to: start)
             else { return nil }
             let interval = DateInterval(start: start, end: end)
-            let meters = cardio.filter { interval.contains($0.startedAt) }.reduce(0) { $0 + $1.distanceMeters }
+            let meters = cardio.filter { interval.containsHalfOpen($0.startedAt) }.reduce(0) { $0 + $1.distanceMeters }
             return WeeklyDistance(weekStart: start, meters: meters)
         }
     }

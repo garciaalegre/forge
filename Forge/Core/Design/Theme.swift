@@ -24,6 +24,7 @@ enum Theme {
     static let gym = Color.orange
     static let cardio = Color.blue
     static let progress = Color.purple
+    static let sleep = Color.indigo
 
     // MARK: Macros
 

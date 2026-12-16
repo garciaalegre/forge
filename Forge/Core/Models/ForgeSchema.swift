@@ -16,5 +16,9 @@ enum ForgeSchema {
         CardioActivity.self,
         BodyMeasurement.self,
         Achievement.self,
+        PantryItem.self,
+        ShoppingItem.self,
+        MealPlanEntry.self,
+        SleepSession.self,
     ]
 }

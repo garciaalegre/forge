@@ -40,7 +40,7 @@ struct ActiveWorkoutHeader: View {
 
 /// Barra inferior del descanso: cuenta atrás con ajustes de ±15 s y salto.
 struct RestTimerBar: View {
-    let rest: RestTimer
+    let live: WorkoutLiveController
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
@@ -52,19 +52,19 @@ struct RestTimerBar: View {
                     Text("Descanso")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text(Fmt.duration(rest.remaining(at: timeline.date)))
+                    Text(Fmt.duration(live.rest.remaining(at: timeline.date)))
                         .font(Theme.figure(.title3))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                 }
                 Spacer()
-                Button("−15 s") { rest.adjust(by: -15) }
+                Button("−15 s") { live.adjustRest(by: -15) }
                     .accessibilityLabel("Quitar 15 segundos")
                     .fixedSize()
-                Button("+15 s") { rest.adjust(by: 15) }
+                Button("+15 s") { live.adjustRest(by: 15) }
                     .accessibilityLabel("Añadir 15 segundos")
                     .fixedSize()
-                Button("Saltar") { rest.skip() }
+                Button("Saltar") { live.skipRest() }
                     .buttonStyle(.borderedProminent)
                     .tint(Theme.gym)
                     .lineLimit(1)
@@ -80,6 +80,6 @@ struct RestTimerBar: View {
 #Preview {
     VStack {
         Spacer()
-        RestTimerBar(rest: RestTimer())
+        RestTimerBar(live: WorkoutLiveController())
     }
 }

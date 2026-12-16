@@ -19,6 +19,7 @@ struct ProgressHomeView: View {
     @Query(sort: \FoodEntry.date) private var meals: [FoodEntry]
     @Query(sort: \BodyMeasurement.date) private var measurements: [BodyMeasurement]
     @Query(sort: \Achievement.date) private var achievements: [Achievement]
+    @Query(sort: \SleepSession.wakeTime) private var sleep: [SleepSession]
     @Query private var profiles: [UserProfile]
 
     @State private var displayedMonth: Date = .now
@@ -38,6 +39,7 @@ struct ProgressHomeView: View {
             weighIns: measurements,
             achievements: achievements,
             calorieGoal: profile?.calorieGoal ?? 0,
+            sleep: sleep,
             calendar: calendar
         )
     }
@@ -80,7 +82,9 @@ struct ProgressHomeView: View {
                         weekSessions: weekSessions,
                         weeklyGoal: profile?.weeklyWorkoutGoal ?? 0,
                         monthTitle: ProgressFormat.monthTitle(displayedMonth),
-                        month: monthSummary
+                        month: monthSummary,
+                        sleepWeekAverage: SleepMath.weekAverageDuration(sleep, around: .now),
+                        sleepGoalHours: profile?.sleepGoalHours ?? 8
                     )
 
                     detailLinks

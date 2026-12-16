@@ -18,6 +18,7 @@ enum SampleDataGenerator {
         insertWeighIns(context)
         insertRecipes(context)
         insertAchievements(context)
+        try insertPlanningData(context)
 
         try context.save()
     }

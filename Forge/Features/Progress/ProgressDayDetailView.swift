@@ -2,6 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// Detalle de un día: totales de nutrición y línea temporal de todos los dominios. Solo lectura.
+/// Las consultas filtran por el rango del día en SwiftData, sin cargar el historial completo.
 struct ProgressDayDetailView: View {
     let date: Date
 
@@ -11,8 +12,41 @@ struct ProgressDayDetailView: View {
     @Query private var meals: [FoodEntry]
     @Query private var weighIns: [BodyMeasurement]
     @Query private var achievements: [Achievement]
+    @Query private var sleep: [SleepSession]
 
     private let calendar = ProgressMath.calendar
+
+    init(date: Date) {
+        self.date = date
+        let calendar = ProgressMath.calendar
+        let start = calendar.startOfDay(for: date)
+        let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+        _sessions = Query(
+            filter: #Predicate<WorkoutSession> { $0.startedAt >= start && $0.startedAt < end },
+            sort: \WorkoutSession.startedAt
+        )
+        _cardio = Query(
+            filter: #Predicate<CardioActivity> { $0.startedAt >= start && $0.startedAt < end },
+            sort: \CardioActivity.startedAt
+        )
+        _meals = Query(
+            filter: #Predicate<FoodEntry> { $0.date >= start && $0.date < end },
+            sort: \FoodEntry.date
+        )
+        _weighIns = Query(
+            filter: #Predicate<BodyMeasurement> { $0.date >= start && $0.date < end },
+            sort: \BodyMeasurement.date
+        )
+        _achievements = Query(
+            filter: #Predicate<Achievement> { $0.date >= start && $0.date < end },
+            sort: \Achievement.date
+        )
+        // La noche pertenece al día en que te despiertas.
+        _sleep = Query(
+            filter: #Predicate<SleepSession> { $0.wakeTime >= start && $0.wakeTime < end },
+            sort: \SleepSession.wakeTime
+        )
+    }
 
     private var items: [DayTimelineItem] {
         DayTimeline.items(
@@ -22,26 +56,26 @@ struct ProgressDayDetailView: View {
             meals: meals,
             weighIns: weighIns,
             achievements: achievements,
+            sleep: sleep,
             calendar: calendar
         )
-    }
-
-    private var dayMeals: [FoodEntry] {
-        meals.filter { calendar.isDate($0.date, inSameDayAs: date) }
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Theme.Spacing.m) {
-                    if !dayMeals.isEmpty {
+                    if !meals.isEmpty {
                         nutritionCard
+                    }
+                    if !sleep.isEmpty {
+                        sleepCard
                     }
                     if items.isEmpty {
                         EmptyStateView(
                             title: "Sin actividad",
                             symbol: "calendar",
-                            message: "No hay entrenos, comidas, cardio ni pesajes este día."
+                            message: "No hay entrenos, comidas, cardio, pesajes ni sueño este día."
                         )
                         .padding(.top, Theme.Spacing.xl)
                     } else {
@@ -61,10 +95,10 @@ struct ProgressDayDetailView: View {
     }
 
     private var nutritionCard: some View {
-        let kcal = dayMeals.reduce(0) { $0 + $1.kcal }
-        let protein = dayMeals.reduce(0) { $0 + $1.proteinG }
-        let carbs = dayMeals.reduce(0) { $0 + $1.carbsG }
-        let fat = dayMeals.reduce(0) { $0 + $1.fatG }
+        let kcal = meals.reduce(0) { $0 + $1.kcal }
+        let protein = meals.reduce(0) { $0 + $1.proteinG }
+        let carbs = meals.reduce(0) { $0 + $1.carbsG }
+        let fat = meals.reduce(0) { $0 + $1.fatG }
         return Card {
             VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                 Label("Nutrición del día", systemImage: "fork.knife")
@@ -76,6 +110,21 @@ struct ProgressDayDetailView: View {
                     macro("Proteína", protein, Theme.protein)
                     macro("Hidratos", carbs, Theme.carbs)
                     macro("Grasa", fat, Theme.fat)
+                }
+            }
+        }
+    }
+
+    private var sleepCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                Label("Sueño", systemImage: "moon.zzz.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.sleep)
+                ForEach(sleep) { night in
+                    Text(SleepFormat.summary(night))
+                        .font(.headline)
+                        .monospacedDigit()
                 }
             }
         }
@@ -114,6 +163,7 @@ private struct TimelineRow: View {
         case .cardio: Theme.cardio
         case .weighIn: Theme.progress
         case .achievement: Color.yellow
+        case .sleep: Theme.sleep
         }
     }
 

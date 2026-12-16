@@ -16,7 +16,6 @@ struct ActiveWorkoutView: View {
     )
     private var history: [WorkoutSession]
 
-    @State private var rest = RestTimer()
     @State private var isPickingExercises = false
     @State private var isConfirmingFinish = false
     @State private var isConfirmingDiscard = false
@@ -26,6 +25,18 @@ struct ActiveWorkoutView: View {
     /// Con el teclado abierto la barra de descanso se oculta: tapaba las series y el botón "Listo".
     @State private var isKeyboardVisible = false
     @AppStorage("gym.showRPE") private var showRPE = false
+
+    /// Controlador compartido del entreno en curso (descanso, notificaciones y Live Activity).
+    private var live: WorkoutLiveController {
+        services.workoutLive
+    }
+
+    /// Cambia cada vez que una serie, un peso o unas reps cambian, para resincronizar la Live Activity.
+    private var liveSnapshot: [String] {
+        session.sortedExercises.flatMap { entry in
+            entry.sortedSets.map { "\($0.isCompleted)|\($0.weightKg)|\($0.reps)|\($0.kindRaw)" }
+        }
+    }
 
     private var allSets: [WorkoutSet] {
         session.sortedExercises.flatMap(\.sets)
@@ -54,7 +65,6 @@ struct ActiveWorkoutView: View {
                     ActiveExerciseSection(
                         entry: entry,
                         history: history,
-                        rest: rest,
                         showRPE: showRPE,
                         planned: plannedExercise(for: entry)
                     )
@@ -77,8 +87,8 @@ struct ActiveWorkoutView: View {
             .navigationTitle(session.name)
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) {
-                if rest.isRunning && !isKeyboardVisible {
-                    RestTimerBar(rest: rest)
+                if live.rest.isRunning && !isKeyboardVisible {
+                    RestTimerBar(live: live)
                 }
             }
             .toolbar {
@@ -108,7 +118,7 @@ struct ActiveWorkoutView: View {
                 }
             }
             .sensoryFeedback(.impact(weight: .medium), trigger: completedCount)
-            .sensoryFeedback(.success, trigger: rest.finishCount)
+            .sensoryFeedback(.success, trigger: live.rest.finishCount)
             .confirmationDialog("Terminar entrenamiento", isPresented: $isConfirmingFinish) {
                 Button("Terminar entrenamiento") { finish() }
             } message: {
@@ -134,6 +144,11 @@ struct ActiveWorkoutView: View {
                 }
             }
             .gymErrorAlert($errorMessage)
+            .onAppear { live.begin(session) }
+            .onChange(of: liveSnapshot) { _, _ in live.refresh() }
+            .onChange(of: live.lastError) { _, message in
+                if let message { errorMessage = message }
+            }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
                 isKeyboardVisible = true
             }
@@ -164,9 +179,9 @@ struct ActiveWorkoutView: View {
     }
 
     private func finish() {
-        rest.skip()
         do {
             let result = try GymSessions.finish(session, services: services, in: context)
+            live.endWorkout()
             summary = result
             isShowingSummary = true
             guard result.health == .saving else { return }
@@ -181,7 +196,7 @@ struct ActiveWorkoutView: View {
     }
 
     private func discard() {
-        rest.skip()
+        live.endWorkout()
         router.discardedSession = session
         router.activeSession = nil
     }

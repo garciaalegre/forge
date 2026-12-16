@@ -12,11 +12,12 @@ struct ActiveSetRow: View {
         static let check: CGFloat = 28
     }
 
+    @Environment(AppServices.self) private var services
+
     @Bindable var workoutSet: WorkoutSet
     let label: String
     let previous: WorkoutSet?
     let showRPE: Bool
-    let rest: RestTimer
     let restSeconds: Double
 
     @State private var weightText = ""
@@ -119,10 +120,7 @@ struct ActiveSetRow: View {
 
     private var checkButton: some View {
         Button {
-            workoutSet.isCompleted.toggle()
-            if workoutSet.isCompleted {
-                rest.start(seconds: restSeconds)
-            }
+            services.workoutLive.toggleCompletion(of: workoutSet, restSeconds: restSeconds)
         } label: {
             Image(systemName: workoutSet.isCompleted ? "checkmark.circle.fill" : "circle")
                 .font(.title2)
