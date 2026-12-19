@@ -6,6 +6,8 @@ El workflow de publicación usa la sección de cada versión como notas del rele
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-12-19
+
 ### Añadido
 - Configuración inicial al abrir la app por primera vez: sexo, fecha de nacimiento, altura, peso, nivel de actividad y objetivo, con el cálculo de calorías y macros.
 - Apartado "Próximamente" y sección "Acerca de" en Ajustes, con la política de privacidad.
@@ -31,5 +33,6 @@ Primera versión.
 - Integración con Apple Salud (lectura y escritura).
 - Importación desde JSON, CSV de Hevy y CSV genérico, y copia de seguridad completa.
 
-[Sin publicar]: https://github.com/garciaalegre/forge/compare/v0.1.0...HEAD
+[Sin publicar]: https://github.com/garciaalegre/forge/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/garciaalegre/forge/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/garciaalegre/forge/releases/tag/v0.1.0
