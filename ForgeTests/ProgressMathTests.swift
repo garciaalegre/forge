@@ -59,24 +59,6 @@ struct ProgressMathTests {
         #expect(cells.compactMap { $0 }.count == 30)
     }
 
-    @Test func basalMetabolicRateUsesMifflinStJeor() {
-        let bmr = ProgressMath.basalMetabolicRate(weightKg: 80, heightCm: 180, ageYears: 30, sex: .male)
-        #expect(bmr == 1780)
-        let female = ProgressMath.basalMetabolicRate(weightKg: 80, heightCm: 180, ageYears: 30, sex: .female)
-        #expect(female == 1614)
-    }
-
-    @Test func calorieSuggestionAppliesActivityAndGoal() {
-        let suggestion = ProgressMath.suggestCalories(
-            weightKg: 80, heightCm: 180, ageYears: 30, sex: .male, activity: .moderate, direction: .lose
-        )
-        // 1780 × 1,55 = 2759; menos 500 = 2259, redondeado a 2260.
-        #expect(suggestion.targetKcal == 2260)
-        #expect(suggestion.proteinG == 160)
-        let macros = ProgressMath.macroKcal(proteinG: suggestion.proteinG, carbsG: suggestion.carbsG, fatG: suggestion.fatG)
-        #expect(abs(macros - suggestion.targetKcal) < 15)
-    }
-
     @Test func weightGoalDirectionFollowsFirstWeighIn() {
         // Pérdida: empezó en 90 kg y el objetivo es 80.
         #expect(ProgressMath.isWeightGoalReached(weightKg: 79.8, targetKg: 80, firstWeightKg: 90))

@@ -8,6 +8,7 @@ the app's declared privacy permissions from the built Info.plist so the source n
 import argparse
 import json
 import plistlib
+import re
 import sys
 
 
@@ -38,13 +39,19 @@ def privacy_permissions(info_plist_path):
     }
 
 
+def plain_text(markdown):
+    """SideStore shows the notes as plain text: drop Markdown heading marks and extra blank lines."""
+    lines = [re.sub(r"^#{1,6}\s+", "", line.rstrip()) for line in markdown.strip().splitlines()]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
 def main():
     args = parse_args()
 
     with open(args.source, encoding="utf-8") as file:
         source = json.load(file)
     with open(args.description_file, encoding="utf-8") as file:
-        description = file.read().strip() or f"Versión {args.version}"
+        description = plain_text(file.read()) or f"Versión {args.version}"
 
     raw_base = f"https://raw.githubusercontent.com/{args.repo}/{args.branch}"
     source["sourceURL"] = f"{raw_base}/apps.json"

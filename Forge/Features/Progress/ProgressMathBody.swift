@@ -37,59 +37,6 @@ struct WeightPoint: Identifiable, Equatable {
     let movingAverageKg: Double?
 }
 
-/// Nivel de actividad para la calculadora (multiplicador de Harris-Benedict habitual).
-enum ActivityLevel: Double, CaseIterable, Identifiable {
-    case sedentary = 1.2
-    case light = 1.375
-    case moderate = 1.55
-    case active = 1.725
-    case veryActive = 1.9
-
-    var id: Double { rawValue }
-
-    var title: String {
-        switch self {
-        case .sedentary: "Sedentario"
-        case .light: "Ligera (1-3 días/semana)"
-        case .moderate: "Moderada (3-5 días/semana)"
-        case .active: "Alta (6-7 días/semana)"
-        case .veryActive: "Muy alta (trabajo físico)"
-        }
-    }
-}
-
-enum WeightGoalDirection: String, CaseIterable, Identifiable {
-    case lose, maintain, gain
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .lose: "Perder"
-        case .maintain: "Mantener"
-        case .gain: "Ganar"
-        }
-    }
-
-    /// Ajuste calórico sobre el mantenimiento, en kcal/día.
-    var kcalAdjustment: Double {
-        switch self {
-        case .lose: -500
-        case .maintain: 0
-        case .gain: 300
-        }
-    }
-}
-
-struct CalorieSuggestion: Equatable {
-    let basalKcal: Double
-    let maintenanceKcal: Double
-    let targetKcal: Double
-    let proteinG: Double
-    let fatG: Double
-    let carbsG: Double
-}
-
 extension ProgressMath {
     /// Serie de pesos del rango, con media móvil de 7 días. Usa todo el historial para la media de los primeros días.
     static func weightSeries(
@@ -137,45 +84,5 @@ extension ProgressMath {
         guard let targetKg else { return false }
         let losing = (firstWeightKg ?? weightKg) >= targetKg
         return losing ? weightKg <= targetKg : weightKg >= targetKg
-    }
-
-    /// Tasa metabólica basal (Mifflin-St Jeor). Para "otro" se usa la media de hombre y mujer.
-    static func basalMetabolicRate(weightKg: Double, heightCm: Double, ageYears: Int, sex: Sex) -> Double {
-        let base = 10 * weightKg + 6.25 * heightCm - 5 * Double(ageYears)
-        switch sex {
-        case .male: return base + 5
-        case .female: return base - 161
-        case .other: return base - 78
-        }
-    }
-
-    /// Calorías y macros sugeridos. Kcal redondeadas a 10 y gramos a unidades. Proteína 2 g/kg y grasa al 25 % de las kcal.
-    static func suggestCalories(
-        weightKg: Double,
-        heightCm: Double,
-        ageYears: Int,
-        sex: Sex,
-        activity: ActivityLevel,
-        direction: WeightGoalDirection
-    ) -> CalorieSuggestion {
-        let basal = basalMetabolicRate(weightKg: weightKg, heightCm: heightCm, ageYears: ageYears, sex: sex)
-        let maintenance = basal * activity.rawValue
-        let target = ((maintenance + direction.kcalAdjustment) / 10).rounded() * 10
-        let protein = (2 * weightKg).rounded()
-        let fat = ((target * 0.25) / 9).rounded()
-        let carbs = max(0, ((target - protein * 4 - fat * 9) / 4).rounded())
-        return CalorieSuggestion(
-            basalKcal: basal.rounded(),
-            maintenanceKcal: maintenance.rounded(),
-            targetKcal: target,
-            proteinG: protein,
-            fatG: fat,
-            carbsG: carbs
-        )
-    }
-
-    /// Edad en años completos a partir de la fecha de nacimiento.
-    static func age(from birthDate: Date, now: Date = .now, calendar: Calendar = ProgressMath.calendar) -> Int? {
-        calendar.dateComponents([.year], from: birthDate, to: now).year
     }
 }

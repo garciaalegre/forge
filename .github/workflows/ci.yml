@@ -1,0 +1,59 @@
+# Builds the app and runs the unit tests on a simulator.
+# Runs on every push and pull request, and the release workflow calls it before publishing.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["apps.json", "**.md", "Docs/**", "source/**"]
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref to test (defaults to the triggering ref)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.workflow == 'CI' }}
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Select the newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Pick an iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          ios = sorted((r for r in runtimes if "iOS" in r), key=lambda r: [int(p) for p in r.split("iOS-")[-1].split("-")])
+          phones = [d for r in reversed(ios) for d in runtimes[r] if d["name"].startswith("iPhone")]
+          print(phones[0]["udid"] if phones else "")
+          ')
+          test -n "$UDID" || { echo "::error::No iPhone simulator available"; exit 1; }
+          echo "SIMULATOR_ID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Forge.xcodeproj \
+            -scheme Forge \
+            -destination "id=$SIMULATOR_ID" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO

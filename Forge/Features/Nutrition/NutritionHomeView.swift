@@ -4,6 +4,7 @@ import SwiftUI
 /// Hojas que se presentan desde la pantalla de Nutrición.
 enum NutritionSheet: Identifiable {
     case photo(FoodPhotoSource)
+    case comingSoonPhoto
     case manual
     case recipePicker
     case logRecipe(Recipe)
@@ -11,6 +12,7 @@ enum NutritionSheet: Identifiable {
     var id: String {
         switch self {
         case .photo(let source): "photo-\(source)"
+        case .comingSoonPhoto: "coming-soon-photo"
         case .manual: "manual"
         case .recipePicker: "recipe-picker"
         case .logRecipe(let recipe): "log-\(recipe.id.uuidString)"
@@ -96,11 +98,17 @@ struct NutritionHomeView: View {
 
     private var addMenu: some View {
         Menu {
-            Button("Hacer foto", systemImage: "camera") {
-                sheet = .photo(.camera)
-            }
-            Button("Elegir de la galería", systemImage: "photo.on.rectangle") {
-                sheet = .photo(.gallery)
+            if FeatureFlags.foodPhotoAnalysis {
+                Button("Hacer foto", systemImage: "camera") {
+                    sheet = .photo(.camera)
+                }
+                Button("Elegir de la galería", systemImage: "photo.on.rectangle") {
+                    sheet = .photo(.gallery)
+                }
+            } else {
+                Button("Analizar foto con IA · Próximamente", systemImage: "camera.viewfinder") {
+                    sheet = .comingSoonPhoto
+                }
             }
             Button("Desde receta", systemImage: "book") {
                 sheet = .recipePicker
@@ -125,6 +133,20 @@ struct NutritionHomeView: View {
         switch sheet {
         case .photo(let source):
             FoodPhotoFlowView(day: selectedDay, initialSource: source)
+        case .comingSoonPhoto:
+            NavigationStack {
+                ComingSoonView(
+                    title: "Análisis de comida con IA",
+                    symbol: "camera.viewfinder",
+                    message: "Haz una foto de tu comida y la IA estimará el plato, sus calorías y sus macros. Tú revisas el resultado antes de guardarlo.",
+                    bullets: [
+                        "Haz la foto con la cámara o elígela de tu galería",
+                        "La IA estima el plato, las calorías y los macronutrientes",
+                        "Revisas y corriges la estimación antes de guardar",
+                    ],
+                    onClose: { self.sheet = nil }
+                )
+            }
         case .manual:
             NavigationStack {
                 FoodEntryFormView(

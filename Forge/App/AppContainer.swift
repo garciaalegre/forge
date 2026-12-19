@@ -4,6 +4,12 @@ import SwiftData
 
 /// Construcción del ModelContainer y siembra de datos iniciales.
 enum AppContainer {
+    /// Abre (o crea) la base de datos de SwiftData.
+    ///
+    /// The store lives in Application Support under SwiftData's default name, with the iOS default
+    /// file protection (complete until first user authentication). This is intentional: GPS recording
+    /// and the workout Live Activity buttons write while the phone is locked. Do not change the store
+    /// location or name without a migration, or existing users lose their data.
     static func makeModelContainer(inMemory: Bool = false) throws -> ModelContainer {
         let schema = Schema(ForgeSchema.models)
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)

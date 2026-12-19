@@ -1,5 +1,6 @@
-# Builds an unsigned .ipa for SideStore, publishes it as a GitHub Release and adds it to apps.json.
-# SideStore re-signs the app with the user's own Apple ID, so nothing here is signed.
+# Runs the tests, builds the .ipa for SideStore, publishes it as a GitHub Release and adds it to apps.json.
+# No certificate is used: SideStore re-signs the app with the user's own Apple ID. The app only gets an
+# ad-hoc signature that carries its entitlements, because SideStore requests the capabilities it finds there.
 name: Release
 
 on:
@@ -19,7 +20,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: refs/tags/${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
   release:
+    needs: test
     runs-on: macos-latest
     env:
       TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
@@ -64,14 +71,26 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Package the .ipa
+      - name: Embed the entitlements (ad-hoc signature, no certificate)
         run: |
           APP_PATH="$DERIVED_DATA/Build/Products/Release-iphoneos/$APP_NAME.app"
           test -d "$APP_PATH" || { echo "::error::$APP_PATH was not built"; exit 1; }
+          # An unsigned build carries no entitlements, so SideStore would not request HealthKit for the app.
+          for APPEX in "$APP_PATH"/PlugIns/*.appex; do
+            [ -e "$APPEX" ] || continue
+            codesign --force --sign - --timestamp=none "$APPEX"
+          done
+          codesign --force --sign - --timestamp=none --generate-entitlement-der \
+            --entitlements "$APP_NAME/$APP_NAME.entitlements" "$APP_PATH"
+          codesign --verify --deep --strict "$APP_PATH"
+          codesign -d --entitlements - --xml "$APP_PATH" | plutil -p -
+          echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
+
+      - name: Package the .ipa
+        run: |
           rm -rf build/ipa && mkdir -p build/ipa/Payload
           cp -R "$APP_PATH" build/ipa/Payload/
           (cd build/ipa && zip -qry "../$APP_NAME.ipa" Payload)
-          echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
           echo "IPA_PATH=build/$APP_NAME.ipa" >> "$GITHUB_ENV"
 
       - name: Read and check the version
@@ -106,14 +125,22 @@ jobs:
 
       - name: Prepare release notes
         run: |
-          # Priority: body of an existing release, then the annotated tag message, then "Versión X".
+          # Priority: body of an existing release, then the CHANGELOG.md section for this version,
+          # then the annotated tag message, then "Versión X".
           NOTES_FILE=build/release-notes.md
           : > "$NOTES_FILE"
           if gh release view "$TAG" --json body --jq .body > build/existing-notes.md 2>/dev/null; then
             echo "RELEASE_EXISTS=1" >> "$GITHUB_ENV"
             cp build/existing-notes.md "$NOTES_FILE"
           fi
-          if [ ! -s "$NOTES_FILE" ]; then
+          if [ ! -s "$NOTES_FILE" ] && [ -f CHANGELOG.md ]; then
+            awk -v version="$VERSION" '
+              /^## \[/ { if (found) exit; found = index($0, "[" version "]") > 0; next }
+              /^\[[^]]+\]: / { next }
+              found { print }
+            ' CHANGELOG.md | sed -e '/./,$!d' > "$NOTES_FILE"
+          fi
+          if [ -z "$(tr -d '[:space:]' < "$NOTES_FILE")" ]; then
             # actions/checkout can turn annotated tags into lightweight ones; fetch the real tag object.
             git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
             if [ "$(git cat-file -t "$TAG")" = "tag" ]; then

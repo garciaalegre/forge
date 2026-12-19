@@ -6,16 +6,23 @@ struct CalorieCalculatorSheet: View {
     let latestWeightKg: Double?
 
     @Environment(\.dismiss) private var dismiss
-    @State private var activity: ActivityLevel = .moderate
-    @State private var direction: WeightGoalDirection = .maintain
+    @State private var activity: ActivityLevel
+    @State private var direction: WeightGoalDirection
+
+    init(profile: UserProfile, latestWeightKg: Double?) {
+        self.profile = profile
+        self.latestWeightKg = latestWeightKg
+        _activity = State(initialValue: profile.activityLevel)
+        _direction = State(initialValue: profile.goalDirection)
+    }
 
     private var age: Int? {
-        profile.birthDate.flatMap { ProgressMath.age(from: $0) }
+        profile.birthDate.flatMap { EnergyMath.age(from: $0) }
     }
 
     private var suggestion: CalorieSuggestion? {
         guard let weight = latestWeightKg, let age, weight > 0, profile.heightCm > 0 else { return nil }
-        return ProgressMath.suggestCalories(
+        return EnergyMath.suggestCalories(
             weightKg: weight,
             heightCm: profile.heightCm,
             ageYears: age,
@@ -101,6 +108,8 @@ struct CalorieCalculatorSheet: View {
         profile.proteinGoal = suggestion.proteinG
         profile.carbsGoal = suggestion.carbsG
         profile.fatGoal = suggestion.fatG
+        profile.activityLevel = activity
+        profile.goalDirection = direction
         dismiss()
     }
 }

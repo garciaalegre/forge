@@ -23,6 +23,7 @@ enum PreviewData {
             profile.sex = .male
             profile.targetWeightKg = 78
             profile.sleepGoalHours = 8
+            profile.hasCompletedOnboarding = true
         }
 
         let exercises = try context.fetch(FetchDescriptor<Exercise>())

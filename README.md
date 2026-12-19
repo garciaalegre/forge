@@ -1,15 +1,53 @@
-# Forge
+<p align="center">
+  <img src="source/icon.png" width="128" height="128" alt="Icono de Forge">
+</p>
 
-App de fitness todo en uno para iPhone: gimnasio, cardio con GPS, nutrición, sueño y un calendario de progreso unificado. Swift 6, SwiftUI y SwiftData, iOS 26 o superior.
+<h1 align="center">Forge</h1>
 
-El proyecto se genera con [XcodeGen](https://github.com/yonaskolb/XcodeGen): edita `project.yml` y ejecuta `xcodegen generate`. No edites `Forge.xcodeproj` a mano.
+<p align="center">
+  Gimnasio, cardio, nutrición, sueño y progreso en una sola app para iPhone.<br>
+  Sin cuentas, sin anuncios y con tus datos solo en tu dispositivo.
+</p>
 
-## Instalar con SideStore
+<p align="center">
+  <a href="https://github.com/garciaalegre/forge/releases/latest"><img alt="Última versión" src="https://img.shields.io/github/v/release/garciaalegre/forge?label=versi%C3%B3n"></a>
+  <a href="https://github.com/garciaalegre/forge/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/garciaalegre/forge/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="iOS 26+" src="https://img.shields.io/badge/iOS-26%2B-black">
+  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138">
+</p>
 
-La app se distribuye como una *source* de SideStore (formato AltStore) alojada en este repositorio. El `.ipa` va sin firmar y SideStore lo firma con tu Apple ID al instalarlo.
+---
 
-1. Abre SideStore en el iPhone y ve a **Sources**.
-2. Pulsa **+** y pega la URL raw de `apps.json`:
+## Funciones
+
+- **Gimnasio:** rutinas, entrenos con series y pesos, historial y gráficas por ejercicio.
+  - Descansos con aviso al terminar.
+  - Live Activity en la pantalla de bloqueo para completar series y saltar descansos sin abrir la app.
+- **Cardio:** grabación con GPS, también con la pantalla bloqueada, con mapa de la ruta, ritmo, récords y resumen semanal.
+- **Nutrición:**
+  - Diario de comidas con calorías y macros y recetas.
+  - Plan de comidas semanal.
+  - Lista de la compra generada desde el plan.
+  - Despensa con avisos de caducidad.
+- **Sueño:** registro de cada noche, calidad, regularidad y deuda de sueño.
+- **Progreso:** calendario que une todo lo anterior, racha, peso, fuerza, cardio y logros.
+- **Apple Salud:** lee y escribe peso, nutrición, entrenos, actividad y sueño.
+- **Tus datos:** importa rutinas e historial desde JSON o CSV (incluido el de Hevy) y exporta una copia de seguridad completa. Formato en [Docs/IMPORT_FORMAT.md](Docs/IMPORT_FORMAT.md).
+
+Al abrirla por primera vez, Forge te pide sexo, fecha de nacimiento, altura, peso, nivel de actividad y objetivo, y calcula tus calorías y macros.
+
+### Próximamente
+
+- Análisis de fotos de comida con IA: calorías y macros a partir de una foto.
+- Sincronización con iCloud entre tus dispositivos.
+- Copias de seguridad automáticas.
+
+## Instalar
+
+Forge se distribuye fuera de la App Store mediante [SideStore](https://sidestore.io), que firma la app con tu propio Apple ID.
+
+1. Instala SideStore en tu iPhone siguiendo [su guía](https://docs.sidestore.io).
+2. En SideStore, ve a **Sources**, pulsa **+** y pega:
 
    ```
    https://raw.githubusercontent.com/garciaalegre/forge/master/apps.json
@@ -17,46 +55,58 @@ La app se distribuye como una *source* de SideStore (formato AltStore) alojada e
 
 3. Abre la source **Forge** e instala la app.
 
-El repositorio tiene que ser público para que SideStore pueda leer `apps.json` y descargar el `.ipa`.
+Con un Apple ID gratuito, las apps firmadas caducan a los 7 días. SideStore las renueva por ti. También puedes descargar el `.ipa` de [Releases](https://github.com/garciaalegre/forge/releases).
 
-## Publicar una versión nueva
+## Privacidad
 
-El workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) se lanza al subir un tag `v*`:
+Forge no tiene servidor: todo se guarda en tu iPhone y nada se envía a ningún sitio. Consulta la [política de privacidad](PRIVACY.md) y la [política de seguridad](SECURITY.md).
 
-- compila en Release sin firmar y empaqueta `Forge.ipa`;
-- crea el GitHub Release con el `.ipa` adjunto;
-- añade la versión a `apps.json` en la rama por defecto.
+## Desarrollo
 
-Falla si la versión del `.ipa` no coincide con el tag, porque SideStore rechaza esa instalación.
+**Requisitos:** macOS con Xcode 26 o superior y [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). La app es solo para iPhone, en vertical, iOS 26 o superior.
 
-1. Sube `MARKETING_VERSION` en `project.yml`, en los dos targets (`Forge` y `ForgeWidgets`). Opcionalmente sube también `CURRENT_PROJECT_VERSION`. Luego regenera el proyecto:
+```bash
+xcodegen generate
+```
 
-   ```bash
-   xcodegen generate
-   ```
+```bash
+open Forge.xcodeproj
+```
 
-   No cambies la versión desde la pantalla del target en Xcode: `xcodegen generate` la sobrescribiría con la de `project.yml`.
+El proyecto se genera desde `project.yml`: no edites `Forge.xcodeproj` a mano. Para ejecutar en tu iPhone, elige tu equipo en `DEVELOPMENT_TEAM` de `project.yml`.
 
-2. Haz commit y súbelo:
+Para compilar y pasar los tests desde la terminal:
 
-   ```bash
-   git commit -am "Bump version to 0.2.0"
-   ```
+```bash
+xcodebuild test -project Forge.xcodeproj -scheme Forge -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
+```
 
-   ```bash
-   git push
-   ```
+### Argumentos de lanzamiento (solo Debug)
 
-3. Crea el tag (sin espacios: `v` + la versión exacta) y súbelo:
+| Argumento | Efecto |
+| --- | --- |
+| `-seedSampleData YES` | Llena una base de datos vacía con datos de ejemplo |
+| `-startTab <nutrition\|gym\|cardio\|sleep\|progress>` | Abre directamente una pestaña |
+| `-skipOnboarding YES` | Salta la configuración inicial |
+| `-enableUnfinishedFeatures YES` | Activa las funciones marcadas como "Próximamente" |
 
-   ```bash
-   git tag -a v0.2.0 -m "Notas de la versión que verá SideStore"
-   ```
+### Estructura
 
-   ```bash
-   git push --tags
-   ```
+```
+App/          arranque, inyección de servicios y pestañas
+Core/         modelos de SwiftData, servicios y design system compartidos
+Features/     una carpeta por área: Nutrition, Gym, Cardio, Sleep, Progress, Onboarding, Settings
+Shared/       código común de la app y la Live Activity
+ForgeWidgets/ extensión con la Live Activity del entreno
+ForgeTests/   tests con Swift Testing
+```
 
-El mensaje del tag anotado se usa como notas de la versión en SideStore. Con un tag ligero (`git tag v0.2.0`) las notas son "Versión 0.2.0".
+La arquitectura y sus reglas están en [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md).
 
-Para volver a publicar un tag que ya existe (por ejemplo, si el workflow falló), lánzalo a mano desde **Actions → Release → Run workflow** e indica el tag.
+## Publicar una versión
+
+Sube la versión en `project.yml`, anota los cambios en [CHANGELOG.md](CHANGELOG.md), y crea y sube el tag `vX.Y.Z`. El workflow ejecuta los tests, compila el `.ipa`, crea el release y actualiza la source de SideStore. Paso a paso en [Docs/RELEASING.md](Docs/RELEASING.md).
+
+## Licencia
+
+Copyright © 2026 Alex Garcia Alegre. Todos los derechos reservados. El código es visible pero no es de código abierto: no se puede copiar, modificar ni redistribuir sin permiso. Consulta [LICENSE](LICENSE).

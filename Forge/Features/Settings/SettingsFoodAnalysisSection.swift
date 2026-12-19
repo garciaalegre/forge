@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// Proveedor de análisis de comida. La clave de API, si el proveedor la necesita, va al Llavero.
+/// Sin proveedores disponibles solo muestra la función como "Próximamente".
 struct SettingsFoodAnalysisSection: View {
     @Environment(AppServices.self) private var services
 
@@ -12,6 +13,28 @@ struct SettingsFoodAnalysisSection: View {
 
     var body: some View {
         let registry = services.foodAnalyzers
+        if registry.isAvailable {
+            analyzerSection(registry)
+        } else {
+            comingSoonSection
+        }
+    }
+
+    private var comingSoonSection: some View {
+        Section {
+            LabeledContent {
+                ComingSoonBadge()
+            } label: {
+                Label("Análisis de fotos con IA", systemImage: "camera.viewfinder")
+            }
+        } header: {
+            Text("Análisis de comida")
+        } footer: {
+            Text("Próximamente podrás hacer una foto de tu comida y la IA estimará sus calorías y macros. Mientras tanto, registra tus comidas a mano o desde una receta.")
+        }
+    }
+
+    private func analyzerSection(_ registry: FoodAnalyzerRegistry) -> some View {
         Section {
             Picker("Proveedor", selection: Bindable(registry).selectedID) {
                 ForEach(registry.analyzers, id: \.id) { analyzer in

@@ -29,7 +29,8 @@ nonisolated struct KeychainStore: Sendable {
             throw KeychainError.unexpectedStatus(deleteStatus)
         }
         query[kSecValueData as String] = data
-        query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        // Solo este dispositivo: las claves no se copian a otros equipos ni a las copias de seguridad cifradas de iCloud.
+        query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         let status = SecItemAdd(query as CFDictionary, nil)
         guard status == errSecSuccess else {
             throw KeychainError.unexpectedStatus(status)

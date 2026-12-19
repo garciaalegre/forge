@@ -17,6 +17,8 @@ nonisolated enum FoodAnalysisError: LocalizedError, Sendable {
     case network
     case invalidResponse
     case rateLimited
+    /// No hay ningún proveedor de análisis disponible en esta versión.
+    case unavailable
 
     var errorDescription: String? {
         switch self {
@@ -25,6 +27,7 @@ nonisolated enum FoodAnalysisError: LocalizedError, Sendable {
         case .network: "Sin conexión o el servicio no responde. Inténtalo de nuevo."
         case .invalidResponse: "La respuesta del análisis no tiene el formato esperado."
         case .rateLimited: "Has alcanzado el límite de análisis. Espera un momento."
+        case .unavailable: "El análisis de fotos con IA todavía no está disponible."
         }
     }
 }

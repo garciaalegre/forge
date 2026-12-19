@@ -38,10 +38,24 @@ final class UserProfile {
     var weeklyWorkoutGoal: Int = 4
     var targetWeightKg: Double?
     var sleepGoalHours: Double = 8
+    /// False hasta que el usuario termina el onboarding de primer arranque.
+    var hasCompletedOnboarding: Bool = false
+    var activityLevelRaw: String = ActivityLevel.moderate.rawValue
+    var goalDirectionRaw: String = WeightGoalDirection.maintain.rawValue
 
     var sex: Sex {
         get { Sex(rawValue: sexRaw) ?? .other }
         set { sexRaw = newValue.rawValue }
+    }
+
+    var activityLevel: ActivityLevel {
+        get { ActivityLevel(rawValue: activityLevelRaw) ?? .moderate }
+        set { activityLevelRaw = newValue.rawValue }
+    }
+
+    var goalDirection: WeightGoalDirection {
+        get { WeightGoalDirection(rawValue: goalDirectionRaw) ?? .maintain }
+        set { goalDirectionRaw = newValue.rawValue }
     }
 
     init(

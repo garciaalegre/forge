@@ -32,24 +32,21 @@ struct SettingsView: View {
 
 private struct SettingsForm: View {
     let profile: UserProfile
+    @Environment(AppServices.self) private var services
 
     var body: some View {
         Form {
             SettingsProfileSection(profile: profile)
             SettingsGoalsSection(profile: profile)
-            SettingsFoodAnalysisSection()
             SettingsHealthSection()
             SettingsDataSection()
-            Section {
-                LabeledContent("Versión", value: versionText)
+            // Without a real provider the feature is only listed under "Próximamente".
+            if services.foodAnalyzers.isAvailable {
+                SettingsFoodAnalysisSection()
             }
+            SettingsComingSoonSection()
+            SettingsAboutSection()
         }
-    }
-
-    private var versionText: String {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
-        return "\(version) (\(build))"
     }
 }
 
