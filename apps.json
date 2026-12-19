@@ -15,6 +15,15 @@
       "tintColor": "#FF5A1F",
       "versions": [
         {
+          "version": "0.2.0",
+          "buildVersion": "2",
+          "date": "2026-12-19T14:14:22Z",
+          "localizedDescription": "Añadido\n- Configuración inicial al abrir la app por primera vez: sexo, fecha de nacimiento, altura, peso, nivel de actividad y objetivo, con el cálculo de calorías y macros.\n- Apartado \"Próximamente\" y sección \"Acerca de\" en Ajustes, con la política de privacidad.\n- Pantalla de recuperación si la base de datos no se puede abrir, en lugar de cerrarse la app.\n- Manifiesto de privacidad (`PrivacyInfo.xcprivacy`) y catálogo de textos para futuras traducciones.\n- El `.ipa` para SideStore incluye el permiso de Apple Salud (entitlement de HealthKit) para que SideStore lo solicite al firmar.\n\nCambiado\n- El análisis de fotos de comida con IA aparece como \"Próximamente\" hasta que haya un proveedor real.\n- Las claves de API del Llavero ya no se copian a otros dispositivos ni a las copias de seguridad.\n- La versión de la app se define en un único sitio de `project.yml`.",
+          "downloadURL": "https://github.com/garciaalegre/forge/releases/download/v0.2.0/Forge.ipa",
+          "size": 3674165,
+          "minOSVersion": "26.0"
+        },
+        {
           "version": "0.1.0",
           "buildVersion": "1",
           "date": "2026-12-19T13:14:00Z",
