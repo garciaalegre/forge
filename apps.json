@@ -13,7 +13,29 @@
       "localizedDescription": "Forge une todo tu entrenamiento en una app: rutinas y series con descansos y Live Activity, cardio con GPS, nutrición con análisis de fotos, despensa, plan de comidas y lista de la compra, registro de sueño y un calendario de progreso unificado. Se sincroniza con Salud.",
       "iconURL": "https://raw.githubusercontent.com/garciaalegre/forge/master/source/icon.png",
       "tintColor": "#FF5A1F",
-      "versions": []
+      "versions": [
+        {
+          "version": "0.1.0",
+          "buildVersion": "1",
+          "date": "2026-12-19T13:14:00Z",
+          "localizedDescription": "Primera versión",
+          "downloadURL": "https://github.com/garciaalegre/forge/releases/download/v0.1.0/Forge.ipa",
+          "size": 3511871,
+          "minOSVersion": "26.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "Forge usa la cámara para fotografiar tus comidas y estimar sus calorías.",
+          "NSHealthShareUsageDescription": "Forge lee tu peso, actividad, frecuencia cardiaca y entrenos de Salud para mostrarlos en tu progreso.",
+          "NSHealthUpdateUsageDescription": "Forge guarda en Salud tu peso, nutrición, entrenos y actividad para tenerlo todo en un mismo sitio.",
+          "NSLocationAlwaysAndWhenInUseUsageDescription": "Forge necesita la ubicación también en segundo plano para seguir registrando tu actividad con la pantalla apagada.",
+          "NSLocationWhenInUseUsageDescription": "Forge usa tu ubicación para registrar el recorrido de tus actividades de cardio.",
+          "NSMotionUsageDescription": "Forge usa el sensor de movimiento para contar tus pasos y detectar tu actividad.",
+          "NSPhotoLibraryUsageDescription": "Forge accede a tus fotos para analizar comidas y guardar recetas con imagen."
+        }
+      }
     }
   ],
   "news": []
