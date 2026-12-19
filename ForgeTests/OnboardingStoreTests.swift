@@ -193,4 +193,26 @@ struct OnboardingStoreTests {
         let profiles = try container.mainContext.fetch(FetchDescriptor<UserProfile>())
         #expect(profiles.isEmpty)
     }
+
+    @Test func healthStepOnlyAppearsWhenHealthIsEnabled() {
+        let withoutHealth = OnboardingStore(
+            profile: nil, latestWeightKg: nil, now: Self.now, calendar: Self.calendar, includesHealthStep: false
+        )
+        #expect(withoutHealth.steps == [.welcome, .about, .body, .activity, .plan])
+
+        let withHealth = OnboardingStore(
+            profile: nil, latestWeightKg: nil, now: Self.now, calendar: Self.calendar, includesHealthStep: true
+        )
+        #expect(withHealth.steps.last == .health)
+        #expect(withHealth.steps.count == OnboardingStore.Step.allCases.count)
+    }
+
+    @Test func lastStepIsPlanWithoutHealth() {
+        let store = OnboardingStore(
+            profile: nil, latestWeightKg: nil, now: Self.now, calendar: Self.calendar, includesHealthStep: false
+        )
+        #expect(!store.canGoBack)
+        #expect(store.stepIndex == 0)
+        #expect(!store.isLastStep)
+    }
 }

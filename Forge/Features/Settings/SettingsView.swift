@@ -38,7 +38,10 @@ private struct SettingsForm: View {
         Form {
             SettingsProfileSection(profile: profile)
             SettingsGoalsSection(profile: profile)
-            SettingsHealthSection()
+            // Apple Health is listed under "Próximamente" while it is behind its feature flag.
+            if services.healthKit.isEnabled {
+                SettingsHealthSection()
+            }
             SettingsDataSection()
             // Without a real provider the feature is only listed under "Próximamente".
             if services.foodAnalyzers.isAvailable {

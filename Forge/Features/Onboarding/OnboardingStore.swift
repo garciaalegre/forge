@@ -17,9 +17,10 @@ enum OnboardingError: LocalizedError {
 final class OnboardingStore {
     enum Step: Int, CaseIterable {
         case welcome, about, body, activity, plan, health
-
-        var isLast: Bool { self == .health }
     }
+
+    /// Steps shown in this run. The Apple Health step only appears while the integration is enabled.
+    let steps: [Step]
 
     static let ageRange: ClosedRange<Int> = 14...100
     static let heightRange: ClosedRange<Double> = 100...250
@@ -47,7 +48,14 @@ final class OnboardingStore {
     let calendar: Calendar
 
     /// Prefill desde el perfil existente y el último pesaje, si los hay.
-    init(profile: UserProfile?, latestWeightKg: Double?, now: Date = .now, calendar: Calendar = .current) {
+    init(
+        profile: UserProfile?,
+        latestWeightKg: Double?,
+        now: Date = .now,
+        calendar: Calendar = .current,
+        includesHealthStep: Bool = FeatureFlags.appleHealth
+    ) {
+        steps = Step.allCases.filter { $0 != .health || includesHealthStep }
         self.now = now
         self.calendar = calendar
         let defaultBirth = calendar.date(byAdding: .year, value: -30, to: now) ?? now
@@ -122,18 +130,27 @@ final class OnboardingStore {
         }
     }
 
+    /// Position of the current step in `steps`, starting at 0.
+    var stepIndex: Int {
+        steps.firstIndex(of: step) ?? 0
+    }
+
+    var isLastStep: Bool {
+        stepIndex == steps.count - 1
+    }
+
     var canGoBack: Bool {
-        step.rawValue > 0
+        stepIndex > 0
     }
 
     func goForward() {
-        guard canContinue, let next = Step(rawValue: step.rawValue + 1) else { return }
-        step = next
+        guard canContinue, !isLastStep else { return }
+        step = steps[stepIndex + 1]
     }
 
     func goBack() {
-        guard let previous = Step(rawValue: step.rawValue - 1) else { return }
-        step = previous
+        guard canGoBack else { return }
+        step = steps[stepIndex - 1]
     }
 
     // MARK: Guardado

@@ -30,8 +30,8 @@ struct OnboardingFlowView: View {
     }
 
     private var progressHeader: some View {
-        let total = OnboardingStore.Step.allCases.count
-        let current = store.step.rawValue + 1
+        let total = store.steps.count
+        let current = store.stepIndex + 1
         return VStack(spacing: Theme.Spacing.xs) {
             ProgressView(value: Double(current), total: Double(total))
                 .tint(Theme.accent)
@@ -63,8 +63,8 @@ struct OnboardingFlowView: View {
                     .buttonStyle(.bordered)
                     .controlSize(.large)
             }
-            Button(store.step.isLast ? "Empezar" : "Continuar") {
-                if store.step.isLast {
+            Button(store.isLastStep ? "Empezar" : "Continuar") {
+                if store.isLastStep {
                     finish()
                 } else {
                     store.goForward()

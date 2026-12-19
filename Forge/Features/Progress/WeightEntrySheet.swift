@@ -23,6 +23,8 @@ struct WeightInput {
 
 struct WeightEntrySheet: View {
     let target: WeightEditTarget
+    /// Shows the "also saved to Health" note on new entries.
+    let writesToHealth: Bool
     let onSave: (WeightInput) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -31,8 +33,9 @@ struct WeightEntrySheet: View {
     @State private var date: Date
     @State private var notes: String
 
-    init(target: WeightEditTarget, onSave: @escaping (WeightInput) -> Void) {
+    init(target: WeightEditTarget, writesToHealth: Bool = false, onSave: @escaping (WeightInput) -> Void) {
         self.target = target
+        self.writesToHealth = writesToHealth
         self.onSave = onSave
         switch target {
         case .new(let prefill):
@@ -106,7 +109,7 @@ struct WeightEntrySheet: View {
                             .foregroundStyle(.red)
                     }
                 }
-                if isNew {
+                if isNew, writesToHealth {
                     Section {
                         Text("El pesaje se guardará también en Salud.")
                             .font(.footnote)

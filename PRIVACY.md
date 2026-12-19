@@ -19,7 +19,7 @@ Forge está diseñada para que tus datos sean solo tuyos. Esta política explica
 | Entrenos, rutinas, comidas, recetas, despensa, plan de comidas, lista de la compra, sueño y medidas | Las funciones de la app | En el iPhone |
 | Ubicación (GPS) | Dibujar la ruta y medir la distancia de tus actividades de cardio, también con la pantalla bloqueada mientras grabas | En el iPhone, solo las actividades que guardas |
 | Cámara y fotos | Adjuntar fotos a comidas y recetas | En el iPhone |
-| Apple Salud | Leer y guardar peso, nutrición, entrenos, actividad y sueño, si das permiso | En Apple Salud, en tu iPhone |
+| Apple Salud (próximamente, aún desactivado) | Leer y guardar peso, nutrición, entrenos, actividad y sueño, si das permiso | En Apple Salud, en tu iPhone |
 | Movimiento | Contar pasos y detectar actividad | No se guarda aparte |
 
 Cada permiso del sistema (ubicación, cámara, fotos, Salud, movimiento, notificaciones) se pide solo cuando usas la función que lo necesita, y puedes retirarlo en cualquier momento en Ajustes de iOS.

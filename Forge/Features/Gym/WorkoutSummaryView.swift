@@ -76,7 +76,17 @@ struct WorkoutSummaryView: View {
         }
     }
 
+    @ViewBuilder
     private var healthNote: some View {
+        // `.unavailable` means the Health integration is off: nothing to tell the user.
+        if case .unavailable = result.health {
+            EmptyView()
+        } else {
+            healthLabel
+        }
+    }
+
+    private var healthLabel: some View {
         let message: (text: String, symbol: String) = switch result.health {
         case .saving:
             ("Guardando en Salud…", "heart")

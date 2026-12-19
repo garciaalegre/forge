@@ -12,7 +12,7 @@ struct SettingsAboutSection: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text("Tus datos")
                     .font(.headline)
-                Text("Todo se guarda solo en este iPhone. No hay cuenta, no hay seguimiento y tus datos de Salud nunca salen del dispositivo.")
+                Text("Todo se guarda solo en este iPhone. No hay cuenta ni seguimiento, y nada sale del dispositivo.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

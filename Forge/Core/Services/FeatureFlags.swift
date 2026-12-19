@@ -20,6 +20,13 @@ nonisolated enum FeatureFlags {
         unfinishedFeaturesEnabled
     }
 
+    /// Integración con Apple Salud. El código está terminado, pero SideStore no activa la capacidad
+    /// HealthKit al firmar con una cuenta gratuita, así que en las instalaciones distribuidas falla.
+    /// Desactivada hasta que haya un canal de distribución que la conceda.
+    static var appleHealth: Bool {
+        unfinishedFeaturesEnabled
+    }
+
     private static var unfinishedFeaturesEnabled: Bool {
         #if DEBUG
         return UserDefaults.standard.bool(forKey: unfinishedFeaturesKey)

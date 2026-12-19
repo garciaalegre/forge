@@ -2,12 +2,26 @@ import SwiftUI
 
 /// Funciones previstas que todavía no están disponibles. No son interactivas.
 struct SettingsComingSoonSection: View {
-    private let items: [ComingSoonItem] = [
-        ComingSoonItem(
-            title: "Análisis de comida con IA",
-            detail: "Foto → calorías y macros",
-            symbol: "camera.viewfinder"
-        ),
+    private var items: [ComingSoonItem] {
+        var items: [ComingSoonItem] = []
+        if !FeatureFlags.appleHealth {
+            items.append(ComingSoonItem(
+                title: "Integración con Apple Salud",
+                detail: "Guardar entrenos, comidas, peso y sueño en Salud, e importar tu peso y tus noches.",
+                symbol: "heart.text.square"
+            ))
+        }
+        if !FeatureFlags.foodPhotoAnalysis {
+            items.append(ComingSoonItem(
+                title: "Análisis de comida con IA",
+                detail: "Foto → calorías y macros",
+                symbol: "camera.viewfinder"
+            ))
+        }
+        return items + Self.alwaysPlanned
+    }
+
+    private static let alwaysPlanned: [ComingSoonItem] = [
         ComingSoonItem(
             title: "Sincronización con iCloud",
             detail: "Tus datos entre tus dispositivos. Hoy todo se guarda solo en este iPhone.",

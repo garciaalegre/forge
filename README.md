@@ -31,13 +31,13 @@
   - Despensa con avisos de caducidad.
 - **Sueño:** registro de cada noche, calidad, regularidad y deuda de sueño.
 - **Progreso:** calendario que une todo lo anterior, racha, peso, fuerza, cardio y logros.
-- **Apple Salud:** lee y escribe peso, nutrición, entrenos, actividad y sueño.
 - **Tus datos:** importa rutinas e historial desde JSON o CSV (incluido el de Hevy) y exporta una copia de seguridad completa. Formato en [Docs/IMPORT_FORMAT.md](Docs/IMPORT_FORMAT.md).
 
 Al abrirla por primera vez, Forge te pide sexo, fecha de nacimiento, altura, peso, nivel de actividad y objetivo, y calcula tus calorías y macros.
 
 ### Próximamente
 
+- Integración con Apple Salud: guardar entrenos, comidas, peso y sueño, e importar tu peso y tus noches. El código está hecho, pero SideStore no concede el permiso de HealthKit al firmar con una cuenta gratuita.
 - Análisis de fotos de comida con IA: calorías y macros a partir de una foto.
 - Sincronización con iCloud entre tus dispositivos.
 - Copias de seguridad automáticas.

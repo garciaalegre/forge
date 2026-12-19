@@ -8,6 +8,14 @@ import Observation
 final class HealthKitService {
     @ObservationIgnored private let store = HKHealthStore()
 
+    /// False while the integration is behind `FeatureFlags.appleHealth`: every method then behaves
+    /// as if Health were unavailable, so no screen reaches HealthKit.
+    let isEnabled: Bool
+
+    init(isEnabled: Bool = FeatureFlags.appleHealth) {
+        self.isEnabled = isEnabled
+    }
+
     private static let readTypes: Set<HKObjectType> = [
         HKQuantityType(.bodyMass),
         HKQuantityType(.activeEnergyBurned),
@@ -30,7 +38,7 @@ final class HealthKitService {
     ]
 
     var isAvailable: Bool {
-        HKHealthStore.isHealthDataAvailable()
+        isEnabled && HKHealthStore.isHealthDataAvailable()
     }
 
     /// Solo pedir autorización desde Ajustes > "Conectar con Salud". Nunca desde un guardado.
@@ -47,6 +55,11 @@ final class HealthKitService {
     /// Permisos de escritura necesarios para guardar un entreno.
     var isWorkoutWriteAuthorized: Bool {
         canWrite(HKObjectType.workoutType()) && canWrite(HKQuantityType(.activeEnergyBurned))
+    }
+
+    /// Permiso de escritura de peso concedido (para avisar en el formulario de pesajes).
+    var isWeightWriteAuthorized: Bool {
+        canWrite(HKQuantityType(.bodyMass))
     }
 
     /// Permiso de escritura de sueño concedido (para avisar en el formulario de noches).

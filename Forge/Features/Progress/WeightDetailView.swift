@@ -32,7 +32,9 @@ struct WeightDetailView: View {
                 EmptyStateView(
                     title: "Sin pesajes",
                     symbol: "scalemass.fill",
-                    message: "Añade tu primer pesaje o impórtalo desde Salud.",
+                    message: services.healthKit.isAvailable
+                        ? "Añade tu primer pesaje o impórtalo desde Salud."
+                        : "Añade tu primer pesaje.",
                     actionTitle: "Añadir pesaje"
                 ) {
                     editTarget = .new(prefillKg: nil)
@@ -50,7 +52,7 @@ struct WeightDetailView: View {
             }
         }
         .sheet(item: $editTarget) { target in
-            WeightEntrySheet(target: target) { input in
+            WeightEntrySheet(target: target, writesToHealth: services.healthKit.isWeightWriteAuthorized) { input in
                 save(input, for: target)
             }
             .presentationDetents([.medium, .large])
@@ -90,13 +92,15 @@ struct WeightDetailView: View {
                 }
             }
 
-            Section {
-                Button {
-                    importFromHealth()
-                } label: {
-                    Label("Importar último peso de Salud", systemImage: "heart.fill")
+            if services.healthKit.isAvailable {
+                Section {
+                    Button {
+                        importFromHealth()
+                    } label: {
+                        Label("Importar último peso de Salud", systemImage: "heart.fill")
+                    }
+                    .disabled(isImporting)
                 }
-                .disabled(isImporting)
             }
 
             Section("Pesajes") {

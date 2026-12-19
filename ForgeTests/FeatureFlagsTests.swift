@@ -11,6 +11,19 @@ struct FeatureFlagsTests {
         #expect(!FeatureFlags.foodPhotoAnalysis)
     }
 
+    @Test func appleHealthIsOffWithoutLaunchArgument() {
+        #expect(!FeatureFlags.appleHealth)
+    }
+
+    @Test func disabledHealthServiceReportsUnavailable() {
+        let service = HealthKitService(isEnabled: false)
+
+        #expect(!service.isAvailable)
+        #expect(!service.isWorkoutWriteAuthorized)
+        #expect(!service.isWeightWriteAuthorized)
+        #expect(!service.isSleepWriteAuthorized)
+    }
+
     @Test func mockProviderOnlyExistsWhenFlagIsOn() {
         #expect(FoodAnalyzerRegistry.defaultAnalyzers(foodPhotoAnalysis: false).isEmpty)
         #expect(FoodAnalyzerRegistry.defaultAnalyzers(foodPhotoAnalysis: true).map(\.id) == ["mock"])

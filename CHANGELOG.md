@@ -6,6 +6,11 @@ El workflow de publicación usa la sección de cada versión como notas del rele
 
 ## [Sin publicar]
 
+## [0.2.1] - 2026-12-19
+
+### Cambiado
+- La integración con Apple Salud pasa a "Próximamente": SideStore no concede el permiso de HealthKit al firmar con una cuenta gratuita, así que fallaba al conectar. El resto de la app funciona igual y tus datos siguen guardándose en el iPhone.
+
 ## [0.2.0] - 2026-12-19
 
 ### Añadido
@@ -33,6 +38,7 @@ Primera versión.
 - Integración con Apple Salud (lectura y escritura).
 - Importación desde JSON, CSV de Hevy y CSV genérico, y copia de seguridad completa.
 
-[Sin publicar]: https://github.com/garciaalegre/forge/compare/v0.2.0...HEAD
+[Sin publicar]: https://github.com/garciaalegre/forge/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/garciaalegre/forge/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/garciaalegre/forge/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/garciaalegre/forge/releases/tag/v0.1.0

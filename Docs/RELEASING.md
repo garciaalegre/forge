@@ -12,7 +12,7 @@ Al subir un tag `vX.Y.Z`, [`release.yml`](../.github/workflows/release.yml):
 
 1. Ejecuta los tests ([`ci.yml`](../.github/workflows/ci.yml)). Si fallan, no se publica nada.
 2. Compila en Release para iPhone sin certificado.
-3. Añade a la app una firma ad-hoc con sus entitlements (HealthKit), para que SideStore los pida al firmarla con el Apple ID de cada usuario.
+3. Añade a la app una firma ad-hoc con sus entitlements (HealthKit). SideStore 0.6 todavía no activa HealthKit en el App ID al firmar con una cuenta gratuita y lo descarta, por eso la integración con Salud está detrás de `FeatureFlags.appleHealth`. Se mantiene el entitlement para que funcione en cuanto haya un firmador que lo conceda.
 4. Empaqueta `Forge.ipa` y comprueba que su versión coincide con el tag. SideStore rechaza la instalación si no coinciden.
 5. Crea el GitHub Release con el `.ipa`. Las notas salen, por orden de preferencia, de:
    - el texto del release, si ya existía;
