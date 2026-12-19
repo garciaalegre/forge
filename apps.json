@@ -1,8 +1,8 @@
 {
   "name": "Forge",
   "identifier": "dev.garciaalegre.forge.source",
-  "sourceURL": "https://raw.githubusercontent.com/OWNER/REPO/BRANCH/apps.json",
-  "iconURL": "https://raw.githubusercontent.com/OWNER/REPO/BRANCH/source/icon.png",
+  "sourceURL": "https://raw.githubusercontent.com/garciaalegre/forge/master/apps.json",
+  "iconURL": "https://raw.githubusercontent.com/garciaalegre/forge/master/source/icon.png",
   "tintColor": "#FF5A1F",
   "apps": [
     {
@@ -11,7 +11,7 @@
       "developerName": "Alex Garcia Alegre",
       "subtitle": "Gimnasio, cardio, nutrición y sueño en una sola app.",
       "localizedDescription": "Forge une todo tu entrenamiento en una app: rutinas y series con descansos y Live Activity, cardio con GPS, nutrición con análisis de fotos, despensa, plan de comidas y lista de la compra, registro de sueño y un calendario de progreso unificado. Se sincroniza con Salud.",
-      "iconURL": "https://raw.githubusercontent.com/OWNER/REPO/BRANCH/source/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/garciaalegre/forge/master/source/icon.png",
       "tintColor": "#FF5A1F",
       "versions": []
     }

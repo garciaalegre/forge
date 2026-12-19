@@ -12,7 +12,7 @@ La app se distribuye como una *source* de SideStore (formato AltStore) alojada e
 2. Pulsa **+** y pega la URL raw de `apps.json`:
 
    ```
-   https://raw.githubusercontent.com/OWNER/REPO/BRANCH/apps.json
+   https://raw.githubusercontent.com/garciaalegre/forge/master/apps.json
    ```
 
 3. Abre la source **Forge** e instala la app.

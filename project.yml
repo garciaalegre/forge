@@ -27,9 +27,9 @@ targets:
         com.apple.developer.healthkit: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.forgefit.app
+        PRODUCT_BUNDLE_IDENTIFIER: dev.garciaalegre.forge.app
         PRODUCT_NAME: Forge
-        DEVELOPMENT_TEAM: KFR357778C
+        DEVELOPMENT_TEAM: B6NMY84LK4
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: Apple Development
         SWIFT_VERSION: "6.0"
@@ -66,8 +66,8 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.forgefit.app.widgets
-        DEVELOPMENT_TEAM: KFR357778C
+        PRODUCT_BUNDLE_IDENTIFIER: dev.garciaalegre.forge.app.widgets
+        DEVELOPMENT_TEAM: B6NMY84LK4
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: Apple Development
         SWIFT_VERSION: "6.0"
@@ -88,7 +88,7 @@ targets:
       - target: Forge
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.forgefit.app.tests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.garciaalegre.forge.app.tests
         SWIFT_VERSION: "6.0"
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         TARGETED_DEVICE_FAMILY: "1"
