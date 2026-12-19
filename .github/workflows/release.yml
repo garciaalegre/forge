@@ -1,0 +1,181 @@
+# Builds an unsigned .ipa for SideStore, publishes it as a GitHub Release and adds it to apps.json.
+# SideStore re-signs the app with the user's own Apple ID, so nothing here is signed.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)publish, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-latest
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      APP_NAME: Forge
+      SCHEME: Forge
+      PROJECT: Forge.xcodeproj
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      DERIVED_DATA: build/DerivedData
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+
+      - name: Select the newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          MAJOR=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          if [ "$MAJOR" -lt 26 ]; then
+            echo "::error::The app targets iOS 26 and needs Xcode 26 or newer; this runner has Xcode $MAJOR."
+            exit 1
+          fi
+
+      - name: Build (Release, iphoneos, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$DERIVED_DATA" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package the .ipa
+        run: |
+          APP_PATH="$DERIVED_DATA/Build/Products/Release-iphoneos/$APP_NAME.app"
+          test -d "$APP_PATH" || { echo "::error::$APP_PATH was not built"; exit 1; }
+          rm -rf build/ipa && mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          (cd build/ipa && zip -qry "../$APP_NAME.ipa" Payload)
+          echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
+          echo "IPA_PATH=build/$APP_NAME.ipa" >> "$GITHUB_ENV"
+
+      - name: Read and check the version
+        run: |
+          PLIST="$APP_PATH/Info.plist"
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$PLIST")
+          MIN_OS=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$PLIST")
+          EXPECTED="${TAG#v}"
+          echo "Built $BUNDLE_ID $VERSION ($BUILD), iOS $MIN_OS+, tag $TAG"
+          # SideStore refuses the install when the .ipa version differs from the one in the source.
+          if [ "$VERSION" != "$EXPECTED" ]; then
+            echo "::error::CFBundleShortVersionString is $VERSION but the tag is $TAG (expected $EXPECTED). Bump MARKETING_VERSION in project.yml or fix the tag."
+            exit 1
+          fi
+          for APPEX in "$APP_PATH"/PlugIns/*.appex; do
+            [ -e "$APPEX" ] || continue
+            EXT_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APPEX/Info.plist")
+            if [ "$EXT_VERSION" != "$VERSION" ]; then
+              echo "::error::$(basename "$APPEX") is version $EXT_VERSION but the app is $VERSION. Bump MARKETING_VERSION in every target of project.yml."
+              exit 1
+            fi
+          done
+          {
+            echo "VERSION=$VERSION"
+            echo "BUILD=$BUILD"
+            echo "BUNDLE_ID=$BUNDLE_ID"
+            echo "MIN_OS=$MIN_OS"
+            echo "IPA_SIZE=$(stat -f%z "$IPA_PATH")"
+          } >> "$GITHUB_ENV"
+
+      - name: Prepare release notes
+        run: |
+          # Priority: body of an existing release, then the annotated tag message, then "Versión X".
+          NOTES_FILE=build/release-notes.md
+          : > "$NOTES_FILE"
+          if gh release view "$TAG" --json body --jq .body > build/existing-notes.md 2>/dev/null; then
+            echo "RELEASE_EXISTS=1" >> "$GITHUB_ENV"
+            cp build/existing-notes.md "$NOTES_FILE"
+          fi
+          if [ ! -s "$NOTES_FILE" ]; then
+            # actions/checkout can turn annotated tags into lightweight ones; fetch the real tag object.
+            git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+            if [ "$(git cat-file -t "$TAG")" = "tag" ]; then
+              git for-each-ref "refs/tags/$TAG" --format='%(contents:subject)%0a%0a%(contents:body)' > "$NOTES_FILE"
+            fi
+          fi
+          if [ -z "$(tr -d '[:space:]' < "$NOTES_FILE")" ]; then
+            echo "Versión $VERSION" > "$NOTES_FILE"
+          fi
+          echo "NOTES_FILE=$NOTES_FILE" >> "$GITHUB_ENV"
+          cat "$NOTES_FILE"
+
+      - name: Publish the GitHub Release
+        run: |
+          if [ "${RELEASE_EXISTS:-0}" = "1" ]; then
+            gh release upload "$TAG" "$IPA_PATH" --clobber
+          else
+            gh release create "$TAG" "$IPA_PATH" \
+              --verify-tag \
+              --title "$APP_NAME $VERSION" \
+              --notes-file "$NOTES_FILE"
+          fi
+          echo "DOWNLOAD_URL=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$APP_NAME.ipa" >> "$GITHUB_ENV"
+
+      - name: Update apps.json on the default branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp .github/scripts/update_source.py build/update_source.py
+          git fetch origin "$DEFAULT_BRANCH"
+          git switch --force -C "$DEFAULT_BRANCH" "origin/$DEFAULT_BRANCH"
+
+          update() {
+            python3 build/update_source.py \
+              --source apps.json \
+              --repo "$GITHUB_REPOSITORY" \
+              --branch "$DEFAULT_BRANCH" \
+              --bundle-id "$BUNDLE_ID" \
+              --version "$VERSION" \
+              --build "$BUILD" \
+              --date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              --download-url "$DOWNLOAD_URL" \
+              --size "$IPA_SIZE" \
+              --min-os "$MIN_OS" \
+              --description-file "$NOTES_FILE" \
+              --info-plist "$APP_PATH/Info.plist"
+          }
+
+          for ATTEMPT in 1 2 3; do
+            update
+            if git diff --quiet -- apps.json; then
+              echo "apps.json already up to date"
+              exit 0
+            fi
+            git add apps.json
+            git commit -m "Publish $APP_NAME $VERSION ($BUILD) in the SideStore source"
+            if git push origin "HEAD:$DEFAULT_BRANCH"; then
+              exit 0
+            fi
+            echo "Push rejected, retrying on top of the latest $DEFAULT_BRANCH"
+            git fetch origin "$DEFAULT_BRANCH"
+            git reset --hard "origin/$DEFAULT_BRANCH"
+          done
+          echo "::error::Could not push apps.json to $DEFAULT_BRANCH"
+          exit 1
